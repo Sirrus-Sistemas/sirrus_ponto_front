@@ -132,6 +132,12 @@ function getInitials(nome: string): string {
   return nome.trim().split(/\s+/).slice(0, 2).map((w) => w[0].toUpperCase()).join('')
 }
 
+function cicloLabel(tipoCiclo: string | null): string {
+  if (tipoCiclo === 'pares') return 'Dias pares'
+  if (tipoCiclo === 'impares') return 'Dias ímpares'
+  return CICLOS.find((c) => c.value === tipoCiclo)?.label ?? tipoCiclo ?? '—'
+}
+
 // ── Component ──────────────────────────────────────────────────────────────────
 
 export function GerarEscalaPage() {
@@ -146,6 +152,12 @@ export function GerarEscalaPage() {
   const [alvoLotacaoId, setAlvoLotacaoId] = useState<number | ''>('')
   const [bulkSaving, setBulkSaving] = useState(false)
   const [bulkErros, setBulkErros] = useState<{ nome: string; error: string }[]>([])
+
+  // Dentro de uma mesma lotação, parte dos funcionários pode trabalhar nos
+  // dias pares do mês e o restante nos ímpares (ex.: lotação em revezamento
+  // 2 a 2). Por padrão todo mundo segue o ciclo escolhido no card 2; aqui só
+  // quem precisa de um padrão diferente ganha uma sobreposição.
+  const [paridadeOverrides, setParidadeOverrides] = useState<Record<number, '' | 'pares' | 'impares'>>({})
 
   // ── Modo de geração: ciclo fixo (padrão) ou tabela de horário já cadastrada ──
   // Pensado pro caso de funcionário que troca de horário no meio do mês (ex.:
@@ -337,12 +349,12 @@ export function GerarEscalaPage() {
     form.entrada3, form.saida3, form.entrada4, form.saida4, form.fim_noturno,
   ])
 
-  function buildPayload(f: FormState, funcionarioId?: number) {
+  function buildPayload(f: FormState, funcionarioId?: number, tipoCicloOverride?: TipoCiclo) {
     return {
       funcionario_id: funcionarioId ?? Number(f.funcionario_id),
       data_inicio:    f.data_inicio,
       data_fim:       f.data_fim,
-      tipo_ciclo:     f.tipo_ciclo,
+      tipo_ciclo:     tipoCicloOverride ?? f.tipo_ciclo,
       inicio_ciclo:   f.inicio_ciclo,
       entrada1:  f.entrada1  || undefined,
       saida1:    f.saida1    || undefined,
@@ -491,7 +503,7 @@ export function GerarEscalaPage() {
                 data_fim: form.data_fim,
                 turno_id: Number(turnoId),
               })
-            : salvarEscala(buildPayload(form, f.id))
+            : salvarEscala(buildPayload(form, f.id, paridadeOverrides[f.id] || undefined))
           )
         )
         resultados.forEach((r, idx) => {
@@ -718,7 +730,7 @@ export function GerarEscalaPage() {
                     <td>{r.nome}{r.matricula ? ` (${r.matricula})` : ''}</td>
                     <td>{r.lotacao_nome ?? '—'}</td>
                     <td>{formatDate(r.periodo_inicio)} – {formatDate(r.periodo_fim)}</td>
-                    <td>{CICLOS.find((c) => c.value === r.tipo_ciclo)?.label ?? r.tipo_ciclo ?? '—'}</td>
+                    <td>{cicloLabel(r.tipo_ciclo)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -807,6 +819,7 @@ export function GerarEscalaPage() {
                   value={alvoLotacaoId}
                   onChange={(e) => {
                     setAlvoLotacaoId(e.target.value ? Number(e.target.value) : '')
+                    setParidadeOverrides({})
                     setSaveError(null); setSuccess(null); setBulkErros([])
                   }}
                 >
@@ -822,6 +835,52 @@ export function GerarEscalaPage() {
                       ? 'Nenhum funcionário com escala habilitada nessa lotação.'
                       : `A mesma escala será gerada para os ${funcionariosDaLotacao.length} funcionário(s) dessa lotação.`}
                   </p>
+                )}
+
+                {modo === 'ciclo' && funcionariosDaLotacao.length > 0 && (
+                  <div style={{ marginTop: '10px' }}>
+                    <label className={styles.label}>
+                      Dias pares/ímpares por funcionário <span className={styles.optional}>(opcional)</span>
+                    </label>
+                    <p className={styles.hint} style={{ marginTop: '2px', marginBottom: '8px' }}>
+                      Por padrão todos seguem o ciclo escolhido abaixo. Use isso quando parte da
+                      lotação trabalha nos dias pares do mês e o restante nos ímpares — os horários
+                      continuam vindo do card "Horários do dia".
+                    </p>
+                    <div className={styles.tableWrap}>
+                      <table className={styles.table}>
+                        <thead>
+                          <tr>
+                            <th>Funcionário</th>
+                            <th>Padrão</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {funcionariosDaLotacao.map((f) => (
+                            <tr key={f.id}>
+                              <td>{f.nome}</td>
+                              <td>
+                                <select
+                                  className={styles.select}
+                                  value={paridadeOverrides[f.id] ?? ''}
+                                  onChange={(e) => {
+                                    const value = e.target.value as '' | 'pares' | 'impares'
+                                    setParidadeOverrides((prev) => ({ ...prev, [f.id]: value }))
+                                  }}
+                                >
+                                  <option value="">
+                                    Ciclo selecionado ({CICLOS.find((c) => c.value === form.tipo_ciclo)?.label})
+                                  </option>
+                                  <option value="pares">Dias pares</option>
+                                  <option value="impares">Dias ímpares</option>
+                                </select>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
                 )}
               </div>
             ) : (
