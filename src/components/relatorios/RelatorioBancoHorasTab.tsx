@@ -126,11 +126,12 @@ export function RelatorioBancoHorasTab() {
                   <th>Lotação</th>
                   <th>Saldo 50%</th>
                   <th>Saldo 100%</th>
+                  <th>Total</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.length === 0 ? (
-                  <tr><td colSpan={6} className={styles.tableEmpty}>Nenhum funcionário com banco de horas para o filtro selecionado.</td></tr>
+                  <tr><td colSpan={7} className={styles.tableEmpty}>Nenhum funcionário com banco de horas para o filtro selecionado.</td></tr>
                 ) : rows.map((r) => (
                   <tr key={r.funcionario_id}>
                     <td>{r.matricula ?? '—'}</td>
@@ -139,6 +140,7 @@ export function RelatorioBancoHorasTab() {
                     <td>{r.lotacao_nome ?? '—'}</td>
                     <td>{minToHHMM(r.saldo_50pct_minutos)}</td>
                     <td>{minToHHMM(r.saldo_100pct_minutos)}</td>
+                    <td>{minToHHMM(r.saldo_50pct_minutos + r.saldo_100pct_minutos)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -148,6 +150,7 @@ export function RelatorioBancoHorasTab() {
                     <td colSpan={4}><strong>Total</strong></td>
                     <td><strong>{minToHHMM(totais.saldo_50pct_minutos)}</strong></td>
                     <td><strong>{minToHHMM(totais.saldo_100pct_minutos)}</strong></td>
+                    <td><strong>{minToHHMM(totais.saldo_50pct_minutos + totais.saldo_100pct_minutos)}</strong></td>
                   </tr>
                 </tfoot>
               ) : null}
@@ -174,6 +177,7 @@ export function RelatorioBancoHorasTab() {
                   <th>Lotação</th>
                   <th>Saldo 50%</th>
                   <th>Saldo 100%</th>
+                  <th>Total</th>
                 </tr>
               </thead>
               <tbody>
@@ -185,6 +189,7 @@ export function RelatorioBancoHorasTab() {
                     <td>{r.lotacao_nome ?? ''}</td>
                     <td>{minToHHMM(r.saldo_50pct_minutos)}</td>
                     <td>{minToHHMM(r.saldo_100pct_minutos)}</td>
+                    <td>{minToHHMM(r.saldo_50pct_minutos + r.saldo_100pct_minutos)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -194,6 +199,7 @@ export function RelatorioBancoHorasTab() {
                     <td colSpan={4}>Total</td>
                     <td>{minToHHMM(totais.saldo_50pct_minutos)}</td>
                     <td>{minToHHMM(totais.saldo_100pct_minutos)}</td>
+                    <td>{minToHHMM(totais.saldo_50pct_minutos + totais.saldo_100pct_minutos)}</td>
                   </tr>
                 </tfoot>
               ) : null}
