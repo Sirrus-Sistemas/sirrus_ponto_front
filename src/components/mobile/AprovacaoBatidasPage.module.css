@@ -310,3 +310,10 @@
   flex-direction: column;
   gap: 0.3rem;
 }
+
+.errorListIntro {
+  font-weight: 600;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid #FECACA;
+  margin-bottom: 0.2rem;
+}

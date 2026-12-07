@@ -273,7 +273,10 @@ export function AprovacaoBatidasPage() {
       ) : null}
 
       {erroDetalhes.length > 0 && (
-        <ul className={styles.errorList}>
+        <ul className={styles.errorList} role="alert">
+          <li className={styles.errorListIntro}>
+            {erroDetalhes.length === 1 ? 'Esta batida não foi processada e continua' : `Estas ${erroDetalhes.length} batidas não foram processadas e continuam`} na lista abaixo. Veja o motivo e o que fazer:
+          </li>
           {erroDetalhes.map((e, idx) => (
             <li key={idx}>
               <strong>{e.nome}</strong>{e.dataHora ? ` (${e.dataHora})` : ''}: {e.error}
