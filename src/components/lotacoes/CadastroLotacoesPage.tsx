@@ -441,7 +441,7 @@ export function CadastroLotacoesPage() {
           <div className={styles.paramGroup}>
             <div className={styles.paramGroupTitle}><BankIcon /> Banco de horas</div>
             <ToggleRow checked={form.lancar_100pct_banco_horas}    onChange={toggle('lancar_100pct_banco_horas')}    label="Lançar horas de 100% no banco de horas" />
-            <ToggleRow checked={form.converter_falta_banco_horas}  onChange={toggle('converter_falta_banco_horas')}  label="Converter falta para débito no banco de horas" />
+            <ToggleRow checked={form.converter_falta_banco_horas}  onChange={toggle('converter_falta_banco_horas')}  label="Converter falta para débito no banco de horas" desc="Por padrão a falta é descontada em folha e não debita horas. Ligue só se houver acordo para descontar a falta do banco de horas (o dia continua contando como falta)." />
             <ToggleRow checked={form.banco_horas_somente_dom_feriado} onChange={toggle('banco_horas_somente_dom_feriado')} label="Banco de horas somente aos domingos e feriados" />
           </div>
 
