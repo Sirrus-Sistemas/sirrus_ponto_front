@@ -118,10 +118,12 @@ function buildSlots(
   // Deduplica REP por HH:MM para consistência com a tela
   const repPunches = deduplicateByHHMM(repPunchesSorted)
 
-  // All treated punches — coluna "Tratamento Efetuado" respeita slot_override
-  const allSorted = [...marcacoes].sort(
-    (a, b) => new Date(a.data_hora).getTime() - new Date(b.data_hora).getTime(),
-  )
+  // All treated punches — coluna "Tratamento Efetuado" respeita slot_override.
+  // Ordena pela hora local verdadeira (data_hora_local), igual a useFichaDePonto:
+  // o data_hora cru mistura hora local (rep) com UTC (online/manual), e uma
+  // batida web às 12:16 local (16:16 UTC) ficava depois de uma rep às 13:58.
+  const localTime = (m: MarcacaoEspelho) => m.data_hora_local ?? m.data_hora
+  const allSorted = [...marcacoes].sort((a, b) => localTime(a).localeCompare(localTime(b)))
 
   // Deduplica todas as batidas por HH:MM para consistência com a tela
   const allDeduped = deduplicateByHHMM(allSorted)
