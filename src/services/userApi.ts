@@ -20,6 +20,8 @@ export type FuncionarioMe = {
   turno_batidas_esperadas_dia?: number | null
   /** 1 quando é o login do técnico de suporte Sirrus (ver SUPORTE_CPFS no backend) — libera ações restritas só a ele. */
   suporte_sirrus?: number
+  /** 0 quando o funcionário está marcado como "não bate ponto". */
+  controla_ponto?: number
 }
 
 type MeResponse = {

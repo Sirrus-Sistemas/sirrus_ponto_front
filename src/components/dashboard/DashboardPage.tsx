@@ -9,6 +9,11 @@ import styles from './DashboardPage.module.css'
 
 type Visao = 'funcionario' | 'gestor'
 
+function ehSomenteGestor(me: FuncionarioMe | null): boolean {
+  const gestor = me?.role === 'admin' || me?.role === 'gestor'
+  return gestor && Number(me?.controla_ponto) === 0
+}
+
 export function DashboardPage() {
   const [me, setMe] = useState<FuncionarioMe | null>(null)
   const [espelho, setEspelho] = useState<EspelhoPayload | null>(null)
@@ -17,10 +22,16 @@ export function DashboardPage() {
   const [visao, setVisao] = useState<Visao>('funcionario')
   const [dropdownOpen, setDropdownOpen] = useState(false)
   const isGestor = me?.role === 'admin' || me?.role === 'gestor'
+  // Gestor marcado como "não bate ponto" não tem ficha/jornada própria: a
+  // visão de funcionário não faz sentido pra ele, então só existe a de gestor
+  // (sem o seletor de visão).
+  const somenteGestor = isGestor && ehSomenteGestor(me)
 
   const reloadDados = useCallback(async () => {
     const { ano, mes } = anoMesEspelhoPtBr()
-    const [meData, esp] = await Promise.all([fetchMe(), fetchEspelho(ano, mes)])
+    const meData = await fetchMe()
+    // Nem busca o espelho de quem só vê o painel do gestor.
+    const esp = ehSomenteGestor(meData) ? null : await fetchEspelho(ano, mes)
     setMe(meData)
     setEspelho(esp)
   }, [])
@@ -59,7 +70,7 @@ export function DashboardPage() {
     )
   }
 
-  const switcherNode = isGestor ? (
+  const switcherNode = isGestor && !somenteGestor ? (
     <div className={styles.switcher}>
       <button
         type="button"
@@ -94,7 +105,7 @@ export function DashboardPage() {
 
   return (
     <div className={styles.wrap}>
-      {(!isGestor || visao === 'funcionario') && me && espelho && (
+      {!somenteGestor && (!isGestor || visao === 'funcionario') && me && espelho && (
         <DashboardFuncionarioView
           me={me}
           espelho={espelho}
@@ -102,7 +113,7 @@ export function DashboardPage() {
         />
       )}
 
-      {isGestor && visao === 'gestor' && me && (
+      {isGestor && (somenteGestor || visao === 'gestor') && me && (
         <DashboardGestorView me={me} switcherNode={switcherNode} />
       )}
     </div>
