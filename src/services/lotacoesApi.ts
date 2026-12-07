@@ -22,6 +22,7 @@ export type Lotacao = {
   somar_esq_horas_trabalhadas: number
   converter_falta_banco_horas: number
   lancar_100pct_banco_horas: number
+  /** Quando 1, falta integral (sem nenhuma batida) não conta como falta na ficha/relatórios/dashboard — vira só débito de horas, igual meia falta já é tratada. */
   converter_falta_folha_ponto: number
   nao_gerar_debitos_meia_falta: number
   banco_horas_somente_dom_feriado: number

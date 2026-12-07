@@ -448,7 +448,7 @@ export function CadastroLotacoesPage() {
           <div className={styles.paramGroup}>
             <div className={styles.paramGroupTitle}><WarnIcon /> Faltas e débitos</div>
             <ToggleRow checked={form.nao_gerar_debitos_meia_falta} onChange={toggle('nao_gerar_debitos_meia_falta')} label="Não gerar débitos quando tiver falta" />
-            <ToggleRow checked={form.converter_falta_folha_ponto}  onChange={toggle('converter_falta_folha_ponto')}  label="Converter falta para débito na folha do ponto" />
+            <ToggleRow checked={form.converter_falta_folha_ponto}  onChange={toggle('converter_falta_folha_ponto')}  label="Converter falta para débito na folha do ponto" desc="Dia sem nenhuma batida deixa de contar como falta na ficha, no Relatório de Faltas e no dashboard — vira só um débito de horas, igual já acontece quando falta só meio período. O arquivo MTE/eSocial continua registrando a ausência normalmente." />
             <ToggleRow checked={form.lancar_debitos_domingo_50pct} onChange={toggle('lancar_debitos_domingo_50pct')} label="Lançar débitos aos domingos como 50%" desc="Aplica-se aos domingos escalados." />
           </div>
 

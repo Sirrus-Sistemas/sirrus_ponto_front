@@ -348,9 +348,12 @@ export function EspelhoImpressao({ espelho, pageNum = 1, inline = false }: Props
               .filter(Boolean)
               .join(' ')
 
-            // Collapse only folga/feriado/futuro without punches.
+            // Collapse only folga/feriado/futuro without punches. Usa dia_trabalho em vez de
+            // status !== 'falta' pra não colapsar também a falta integral convertida em débito
+            // (lotação com converter_falta_folha_ponto: status fica 'presente', mas o dia
+            // continua sendo um dia de trabalho com débito a mostrar).
             // Occurrences always render the full row (need to show minutos_previstos in Total).
-            if (!isOcorrencia && dia.status !== 'falta' && dia.marcacoes.length === 0) {
+            if (!isOcorrencia && !dia.dia_trabalho && dia.marcacoes.length === 0) {
               return (
                 <tr key={dia.data} className={trClass}>
                   <td>{formatDataPrint(dia.data)}</td>
