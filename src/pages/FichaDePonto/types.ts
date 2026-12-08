@@ -39,6 +39,8 @@ export interface DayRow {
   note?: string;
   isToday?: boolean;
   holidayName?: string;
+  /** Pendências do app mobile neste dia, ainda sem decisão — aprovar/negar antes de fechar o período. */
+  pendenciaMobile?: { batidas: number; ocorrencias: number };
 }
 
 export interface MonthlySummary {

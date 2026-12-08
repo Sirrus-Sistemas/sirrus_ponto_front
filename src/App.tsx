@@ -12,6 +12,7 @@ import { CadastroFiliaisPage } from './components/filiais/CadastroFiliaisPage'
 import { GerarEscalaPage } from './components/escalas/GerarEscalaPage'
 import { AjustarEscalaPage } from './components/escalas/AjustarEscalaPage'
 import { RelatorioEspelhoPage } from './components/relatorios/RelatorioEspelhoPage'
+import { FechamentoPage } from './components/fechamento/FechamentoPage'
 import { RelatoriosPage } from './components/relatorios/RelatoriosPage'
 import { CadastroTiposOcorrenciaPage } from './components/ocorrencias/CadastroTiposOcorrenciaPage'
 import { EspelhoPrintPage } from './components/relatorios/EspelhoPrintPage'
@@ -61,6 +62,7 @@ function App() {
             <Route path="/escalas/ajustar" element={<AjustarEscalaPage />} />
             <Route path="/relatorios" element={<RelatoriosPage />} />
             <Route path="/relatorios/espelho" element={<RelatorioEspelhoPage />} />
+            <Route path="/fechamento" element={<FechamentoPage />} />
             <Route path="/arquivos-mte" element={<ArquivosMtePage />} />
             <Route path="/filiais" element={<CadastroFiliaisPage />} />
             <Route path="/ocorrencias/tipos" element={<CadastroTiposOcorrenciaPage />} />

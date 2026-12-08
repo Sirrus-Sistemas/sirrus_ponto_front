@@ -12,6 +12,7 @@ export type EmpresaInfo = {
   municipio_estado: string | null
   municipio_fuso_horario: string | null
   aprovacao_mobile_ativa: number
+  aprovacao_mobile_automatica: number
 }
 
 export async function fetchEmpresa(): Promise<EmpresaInfo> {
@@ -28,6 +29,13 @@ export async function updateEmpresaMunicipio(municipioId: number | null): Promis
 
 export async function updateAprovacaoMobile(ativo: boolean): Promise<void> {
   await apiRequest<{ success: boolean }>('/api/empresa/aprovacao-mobile', {
+    method: 'PUT',
+    body: JSON.stringify({ ativo }),
+  })
+}
+
+export async function updateAprovacaoMobileAutomatica(ativo: boolean): Promise<void> {
+  await apiRequest<{ success: boolean }>('/api/empresa/aprovacao-mobile-automatica', {
     method: 'PUT',
     body: JSON.stringify({ ativo }),
   })

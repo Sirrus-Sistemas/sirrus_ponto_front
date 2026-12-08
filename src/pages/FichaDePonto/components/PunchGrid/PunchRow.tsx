@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Lock, LockOpen, MoreHorizontal } from 'lucide-react';
+import { Lock, LockOpen, MoreHorizontal, AlertTriangle } from 'lucide-react';
 import type { DayRow } from '../../types';
 import { PunchCell } from './PunchCell';
 import { DayStatusBadge } from './DayStatusBadge';
@@ -40,6 +40,8 @@ export function PunchRow({ row, onCellOpen, dragHandlers, draggingKey, dragOverK
   const isSun = row.dow === 0;
   const isWeekend = isSat || isSun;
   const isFeriado = row.modifiers?.includes('feriado') ?? false;
+  const pendencia = row.pendenciaMobile;
+  const temPendencia = (pendencia?.batidas ?? 0) > 0 || (pendencia?.ocorrencias ?? 0) > 0;
 
   const rowClass = [
     styles.row,
@@ -47,6 +49,7 @@ export function PunchRow({ row, onCellOpen, dragHandlers, draggingKey, dragOverK
     isFeriado ? styles.rowFeriado : '',
     row.isToday ? styles.rowToday : '',
     row.bloqueado ? styles.rowBloqueado : '',
+    temPendencia ? styles.rowPendenciaMobile : '',
   ].filter(Boolean).join(' ');
 
   const dayLabel = `${String(row.day).padStart(2, '0')}/${String(month).padStart(2, '0')}`;
@@ -112,6 +115,18 @@ export function PunchRow({ row, onCellOpen, dragHandlers, draggingKey, dragOverK
             title={`Fora do cálculo (registro original mantido): ${row.desconsideradas!.map((d) => d.time).join(', ')}`}
           >
             {row.desconsideradas!.length} desconsiderada{row.desconsideradas!.length > 1 ? 's' : ''}
+          </span>
+        )}
+        {temPendencia && (
+          <span
+            className={styles.pendenciaMobile}
+            title={[
+              pendencia!.batidas > 0 ? `${pendencia!.batidas} batida(s) do mobile aguardando aprovação` : null,
+              pendencia!.ocorrencias > 0 ? `${pendencia!.ocorrencias} ocorrência(s) do mobile aguardando aprovação` : null,
+            ].filter(Boolean).join(' — ')}
+          >
+            <AlertTriangle size={11} />
+            Pendente no mobile
           </span>
         )}
       </td>

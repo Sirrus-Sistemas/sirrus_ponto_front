@@ -24,7 +24,7 @@ export function FichaDePonto() {
   const [showJustificarModal, setShowJustificarModal] = useState(false);
   const [showExcluirOcorrenciasModal, setShowExcluirOcorrenciasModal] = useState(false);
 
-  const { data, loading, error, me, funcionarios, reload, toggleBloqueio, bloquearPeriodo, desbloquearPeriodo, justificarPeriodo, excluirOcorrenciasPeriodo } = useFichaDePonto({
+  const { data, loading, error, me, funcionarios, pendenciasLoading, reload, toggleBloqueio, bloquearPeriodo, desbloquearPeriodo, justificarPeriodo, excluirOcorrenciasPeriodo } = useFichaDePonto({
     employeeId: selectedFuncId,
     startMonth,
     startYear,
@@ -148,6 +148,13 @@ export function FichaDePonto() {
             : undefined}
           totalCount={canSelectFunc && funcionariosFiltrados.length > 1 ? funcionariosFiltrados.length : undefined}
         />
+      )}
+
+      {pendenciasLoading && (
+        <div className={styles.pendenciaSpinnerWrap}>
+          <span className={styles.pendenciaSpinner} aria-hidden />
+          Verificando pendências do app mobile…
+        </div>
       )}
 
       <div className={styles.gridArea}>

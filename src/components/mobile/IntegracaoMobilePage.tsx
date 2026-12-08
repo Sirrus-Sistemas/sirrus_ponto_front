@@ -158,7 +158,7 @@ export function IntegracaoMobilePage() {
   const [dataInicio, setDataInicio] = useState<Dayjs | null>(() => dayjs().startOf('month'))
   const [dataFim, setDataFim] = useState<Dayjs | null>(() => dayjs())
   const [pullLoading, setPullLoading] = useState(false)
-  const [pullResult, setPullResult] = useState<{ importados: number; ignorados: number; erros: { id: number; error: string }[] } | null>(null)
+  const [pullResult, setPullResult] = useState<{ importados: number; ignorados: number; erros: { id: number; error: string }[]; auto_aprovados?: number } | null>(null)
   const [pullError, setPullError] = useState<string | null>(null)
   const [pullTimestamp, setPullTimestamp] = useState<Date | null>(null)
 
@@ -503,6 +503,9 @@ export function IntegracaoMobilePage() {
         {pullResult ? (
           <div className={styles.pullPills}>
             <span className={styles.pillOk}>✓ {pullResult.importados} batida{pullResult.importados !== 1 ? 's' : ''} importada{pullResult.importados !== 1 ? 's' : ''}</span>
+            {!!pullResult.auto_aprovados && (
+              <span className={styles.pillOk}>✓ {pullResult.auto_aprovados} aprovada{pullResult.auto_aprovados !== 1 ? 's' : ''} automaticamente</span>
+            )}
             <span className={styles.pillIgn}>{pullResult.ignorados} ignorada{pullResult.ignorados !== 1 ? 's' : ''} (duplicatas)</span>
             {pullTimestamp && (
               <span className={styles.pillTime}>última: {formatTimestamp(pullTimestamp)}</span>

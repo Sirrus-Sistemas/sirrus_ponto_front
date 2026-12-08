@@ -13,3 +13,25 @@
   min-height: 0;
   overflow: hidden; /* só o grid é clipped */
 }
+
+.pendenciaSpinnerWrap {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 1rem;
+  font-size: 0.78rem;
+  color: #64748B;
+}
+
+.pendenciaSpinner {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 2px solid #CBD5E1;
+  border-top-color: #3B82F6;
+  animation: sp-ficha-spin 0.7s linear infinite;
+}
+
+@keyframes sp-ficha-spin {
+  to { transform: rotate(360deg); }
+}

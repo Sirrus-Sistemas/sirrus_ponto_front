@@ -4,6 +4,8 @@ import { fetchMe, type FuncionarioMe } from '../../services/userApi';
 import { fetchFuncionarios, type FuncionarioListItem } from '../../services/funcionariosApi';
 import { fetchFicha, bloquearDia, desbloquearDia, bloquearPeriodo as bloquearPeriodoApi, desbloquearPeriodo as desbloquearPeriodoApi, justificarPeriodo as justificarPeriodoApi, type HorariosManuais, type JustificarPeriodoResultado } from '../../services/fichaPontoApi';
 import { deleteOcorrenciasEmMassa, type ExcluirOcorrenciasMassaResultado } from '../../services/ocorrenciasApi';
+import { fetchPendentesAprovacao } from '../../services/aprovacaoMobileApi';
+import { fetchOcorrenciasPendentesMobile } from '../../services/ocorrenciasMobileApi';
 import { ApiError } from '../../lib/api';
 import type { DayRow, DayStatus, Employee, FichaDePontoData, MonthlySummary, Punch, PunchSource } from './types';
 import { minutosDaJornada, previstosSemBatida } from './batidaDataHora';
@@ -170,7 +172,59 @@ function buildSlots(marcacoes: MarcacaoItem[], previstos: string[] = []): (Marca
   return slots;
 }
 
-function buildDays(payload: EspelhoPayload, bloqueadoMap: Record<string, boolean> = {}): DayRow[] {
+type PendenciaMap = Record<string, { batidas: number; ocorrencias: number }>;
+
+function adicionaPendencia(map: PendenciaMap, data: string, campo: 'batidas' | 'ocorrencias') {
+  const atual = map[data] ?? { batidas: 0, ocorrencias: 0 };
+  atual[campo] += 1;
+  map[data] = atual;
+}
+
+/** "2026-11-05T13:00:00.000Z" + "-04:00" -> "2026-11-05" (data local, sem depender do fuso do navegador). */
+function utcToLocalDate(utcIso: string, tzOffset: string | null): string {
+  const utcMs = new Date(utcIso).getTime();
+  if (Number.isNaN(utcMs)) return utcIso.slice(0, 10);
+  const m = (tzOffset ?? '').match(/^([+-])(\d{2}):(\d{2})$/);
+  const offsetMin = m ? (m[1] === '-' ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3])) : 0;
+  return new Date(utcMs + offsetMin * 60000).toISOString().slice(0, 10);
+}
+
+/**
+ * Batidas e ocorrências do mobile ainda pendentes de aprovação, pra marcar os
+ * dias correspondentes na ficha — sem isso dava pra fechar o período inteiro
+ * sem perceber que ainda tinha pendência esperando decisão do admin/gestor.
+ */
+async function fetchPendenciasMobile(
+  funcionarioId: number,
+  filialId: number,
+  dataInicio: string,
+  dataFim: string,
+  tzOffset: string | null,
+): Promise<PendenciaMap> {
+  const [batidas, ocorrencias] = await Promise.all([
+    fetchPendentesAprovacao({ filialId, dataInicio, dataFim, funcionarioId }).catch(() => []),
+    fetchOcorrenciasPendentesMobile({ filialId, funcionarioId }).catch(() => []),
+  ]);
+
+  const map: PendenciaMap = {};
+  for (const b of batidas) {
+    adicionaPendencia(map, utcToLocalDate(b.data_hora_utc, tzOffset), 'batidas');
+  }
+  for (const o of ocorrencias) {
+    // Marca só os dias que caem dentro do período exibido na ficha.
+    let d = o.data_inicio < dataInicio ? dataInicio : o.data_inicio;
+    const fim = o.data_fim > dataFim ? dataFim : o.data_fim;
+    while (d <= fim) {
+      adicionaPendencia(map, d, 'ocorrencias');
+      const next = new Date(`${d}T00:00:00Z`);
+      next.setUTCDate(next.getUTCDate() + 1);
+      d = next.toISOString().slice(0, 10);
+    }
+  }
+  return map;
+}
+
+function buildDays(payload: EspelhoPayload, bloqueadoMap: Record<string, boolean> = {}, pendenciaMap: PendenciaMap = {}): DayRow[] {
   return payload.dias.map((dia) => {
     // slots[i] = marcação que deve aparecer na coluna i (ou null se vazia)
     const slots = buildSlots(dia.marcacoes, dia.horarios_previstos ?? []);
@@ -218,6 +272,7 @@ function buildDays(payload: EspelhoPayload, bloqueadoMap: Record<string, boolean
         dataFim: o.data_fim,
       })),
       holidayName: dia.feriado?.descricao,
+      pendenciaMobile: pendenciaMap[dia.data],
     };
   });
 }
@@ -267,6 +322,8 @@ export interface UseFichaDePontoResult {
   error: string | null;
   me: FuncionarioMe | null;
   funcionarios: FuncionarioListItem[];
+  /** Checagem de pendências do mobile ainda em andamento (chamada externa, à parte do carregamento principal). */
+  pendenciasLoading: boolean;
   reload: () => void;
   toggleBloqueio: (row: DayRow) => Promise<void>;
   bloquearPeriodo: (params: { data_inicio: string; data_fim: string; funcionario_ids?: number[] }) => Promise<{ funcionarios: number; dias: number; total: number }>;
@@ -382,6 +439,49 @@ export function useFichaDePonto(params: Params): UseFichaDePontoResult {
   // de "meu ponto" num primeiro instante em que `me` ainda não chegou).
   useEffect(() => { if (meLoaded) void load(); }, [load, meLoaded]);
 
+  // ─── Pendências do mobile (passo à parte, não bloqueia a ficha) ──────────
+  // Checar aprovação pendente do app mobile chama a API externa do Ponto
+  // Mobile (rede, não é consulta local) — se isso entrasse no `load()` acima,
+  // toda abertura de ficha ficava refém da latência (ou de um 429/retry) desse
+  // serviço de terceiro. Em vez disso, a ficha aparece imediatamente com o que
+  // já está no banco local, e o aviso "Pendente no mobile" só se soma por cima
+  // quando (e se) essa checagem separada terminar.
+  const [pendenciasLoading, setPendenciasLoading] = useState(false);
+  useEffect(() => {
+    if (!data || !podeEscolherFuncionario || !employeeId) return;
+    const filialId = funcionarios.find((f) => f.id === employeeId)?.filial_id ?? null;
+    if (!filialId) return;
+
+    let cancelled = false;
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const ultimoDia = (ano: number, mes: number) => new Date(ano, mes, 0).getDate();
+    const dataInicioPendencia = `${startYear}-${pad(startMonth)}-01`;
+    const dataFimPendencia = `${endYear}-${pad(endMonth)}-${pad(ultimoDia(endYear, endMonth))}`;
+    const funcionarioId = data.funcionarioId;
+    const tzOffset = data.tzOffset;
+
+    setPendenciasLoading(true);
+    fetchPendenciasMobile(funcionarioId, filialId, dataInicioPendencia, dataFimPendencia, tzOffset)
+      .then((pendenciaMap) => {
+        if (cancelled) return;
+        setData((prev) => {
+          if (!prev || prev.funcionarioId !== funcionarioId) return prev;
+          return {
+            ...prev,
+            days: prev.days.map((d) => {
+              const key = `${d.year}-${pad(d.month)}-${pad(d.day)}`;
+              return { ...d, pendenciaMobile: pendenciaMap[key] };
+            }),
+          };
+        });
+      })
+      .catch(() => {})
+      .finally(() => { if (!cancelled) setPendenciasLoading(false); });
+
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data?.funcionarioId, startYear, startMonth, endYear, endMonth, podeEscolherFuncionario, employeeId, funcionarios]);
+
   const desbloquearPeriodo = useCallback(async (params: {
     data_inicio: string;
     data_fim: string;
@@ -449,7 +549,7 @@ export function useFichaDePonto(params: Params): UseFichaDePontoResult {
   }, [data?.funcionarioId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return useMemo(
-    () => ({ data, loading, error, me, funcionarios, reload: load, toggleBloqueio, bloquearPeriodo, desbloquearPeriodo, justificarPeriodo, excluirOcorrenciasPeriodo }),
-    [data, loading, error, me, funcionarios, load, toggleBloqueio, bloquearPeriodo, desbloquearPeriodo, justificarPeriodo, excluirOcorrenciasPeriodo],
+    () => ({ data, loading, error, me, funcionarios, pendenciasLoading, reload: load, toggleBloqueio, bloquearPeriodo, desbloquearPeriodo, justificarPeriodo, excluirOcorrenciasPeriodo }),
+    [data, loading, error, me, funcionarios, pendenciasLoading, load, toggleBloqueio, bloquearPeriodo, desbloquearPeriodo, justificarPeriodo, excluirOcorrenciasPeriodo],
   );
 }

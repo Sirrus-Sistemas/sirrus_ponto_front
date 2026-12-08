@@ -16,6 +16,7 @@ import {
   fetchPendentesAprovacao,
   fetchHistoricoAprovacao,
   decidirMarcacoesMobile,
+  desfazerDecisaoMobile,
   type MarcacaoPendente,
   type MarcacaoHistorico,
   type DecidirResult,
@@ -171,6 +172,22 @@ export function AprovacaoBatidasPage() {
     await handleDecidir([item], status)
   }
 
+  async function handleDesfazer(item: MarcacaoHistorico) {
+    if (item.status === 'C' && !window.confirm('Esta batida já foi aprovada e está gravada na ficha de ponto. Desfazer vai removê-la da ficha e deixá-la pendente de aprovação novamente. Continuar?')) {
+      return
+    }
+    setRowLoadingId(item.mobile_id)
+    setError(null)
+    try {
+      await desfazerDecisaoMobile(item)
+      setHistorico((prev) => prev.map((h) => (h.mobile_id === item.mobile_id ? { ...h, status: 'A' } : h)))
+    } catch (e) {
+      setError(errMsg(e, 'Erro ao desfazer a decisão.'))
+    } finally {
+      setRowLoadingId(null)
+    }
+  }
+
   if (!meReady || aprovacaoAtiva === null) return <p className={styles.loading}>Carregando…</p>
   if (me?.role !== 'admin') {
     return <p className={styles.denied}>Acesso restrito a administradores.</p>
@@ -310,12 +327,13 @@ export function AprovacaoBatidasPage() {
                 <th>Observação</th>
                 <th>Foto</th>
                 <th>Localização</th>
+                <th>Ações</th>
               </tr>
             </thead>
             <tbody>
               {historico.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className={styles.emptyRow}>
+                  <td colSpan={9} className={styles.emptyRow}>
                     {loading ? 'Buscando…' : 'Nenhuma batida encontrada para o filtro selecionado.'}
                   </td>
                 </tr>
@@ -356,6 +374,18 @@ export function AprovacaoBatidasPage() {
                         >
                           Ver no mapa
                         </a>
+                      ) : '—'}
+                    </td>
+                    <td>
+                      {item.status !== 'A' ? (
+                        <button
+                          type="button"
+                          className={styles.btnRowNegar}
+                          onClick={() => void handleDesfazer(item)}
+                          disabled={rowLoadingId === item.mobile_id}
+                        >
+                          {rowLoadingId === item.mobile_id ? '…' : 'Desfazer'}
+                        </button>
                       ) : '—'}
                     </td>
                   </tr>

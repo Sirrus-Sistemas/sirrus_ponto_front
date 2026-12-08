@@ -96,3 +96,26 @@ export function previstosSemBatida(previstos: number[], existentes: number[]): n
   }
   return faltantes.reverse()
 }
+
+/**
+ * Casa cada previsto com a batida real correspondente (quando houver), pra
+ * comparar horário a horário (cedo/tarde) — não só "faltou ou não".
+ *
+ * Com menos batidas que previstos, reusa `previstosSemBatida`: o casamento é
+ * por ordem (a k-ésima batida sempre casa com o k-ésimo previsto que sobrar,
+ * já que o algoritmo não cruza pares), então dá pra montar os pares a partir
+ * dos previstos que NÃO ficaram de fora. Com batidas demais (fora do comum,
+ * já que duplicatas no mesmo minuto são filtradas antes), casa 1:1 na ordem e
+ * ignora as batidas extras no fim — não é um dos 3 casos deste relatório.
+ */
+export function casarPrevistosComReais(
+  previstos: number[],
+  existentes: number[],
+): { previstoIdx: number; realIdx: number }[] {
+  if (existentes.length <= previstos.length) {
+    const faltantesSet = new Set(previstosSemBatida(previstos, existentes))
+    const casados = previstos.map((_, i) => i).filter((i) => !faltantesSet.has(i))
+    return casados.map((previstoIdx, k) => ({ previstoIdx, realIdx: k }))
+  }
+  return previstos.map((_, i) => ({ previstoIdx: i, realIdx: i }))
+}

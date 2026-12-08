@@ -143,6 +143,9 @@ export type EspelhoMeta = {
   batidas_esperadas_dia?: number | null
   /** Offset de fuso horário do funcionário, ex: "-03:00". */
   tz_offset: string | null
+  /** Tolerância do turno (minutos) para atraso/antecipação, usada na comparação batida a batida. */
+  tolerancia_atraso_min: number
+  tolerancia_extra_min: number
 }
 
 export type EspelhoPayload = {

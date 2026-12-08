@@ -177,6 +177,14 @@ export function AppShell() {
               <NavItem to="/arquivos-mte" icon={<IconRelatorio />} label="Arquivos MTE" onNavigate={closeMobileMenu} />
             ) : null}
 
+            {/* ── Fechamento ────────────────────────────────────── */}
+            {podeFichaPonto ? (
+              <div className={styles.navSection}>Fechamento</div>
+            ) : null}
+            {podeFichaPonto ? (
+              <NavItem to="/fechamento" icon={<IconFechamento />} label="Fechamento do Período" onNavigate={closeMobileMenu} />
+            ) : null}
+
             {/* ── Cadastro ──────────────────────────────────────── */}
             {podeCadastrarFuncionario ? (
               <div className={styles.navSection}>Cadastro</div>
@@ -587,6 +595,15 @@ function IconComunicacao() {
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
       <path d="M8 9h8M8 13h6" strokeLinecap="round" />
       <path d="M20 2H4a2 2 0 00-2 2v14l4-4h14a2 2 0 002-2V4a2 2 0 00-2-2z" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function IconFechamento() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <rect x="4" y="11" width="16" height="9" rx="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M8 11V7a4 4 0 118 0v4" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }

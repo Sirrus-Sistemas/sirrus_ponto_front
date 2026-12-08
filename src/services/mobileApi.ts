@@ -33,6 +33,7 @@ export type PullResult = {
   ignorados: number
   erros: { id: number; error: string }[]
   conflitos_pontomobile_id?: ConflitoPontomobileId[]
+  auto_aprovados?: number
 }
 
 export async function fetchMobileStatus(): Promise<{ configurado: boolean }> {

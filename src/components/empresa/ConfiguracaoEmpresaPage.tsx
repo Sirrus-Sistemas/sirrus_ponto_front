@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { fetchEmpresa, updateEmpresaMunicipio, updateAprovacaoMobile, type EmpresaInfo } from '../../services/empresaApi'
+import { fetchEmpresa, updateEmpresaMunicipio, updateAprovacaoMobile, updateAprovacaoMobileAutomatica, type EmpresaInfo } from '../../services/empresaApi'
 import { fetchMunicipios, type Municipio } from '../../services/municipiosApi'
 import { fetchLotacoes } from '../../services/lotacoesApi'
 import { fetchTurnos } from '../../services/turnosApi'
@@ -24,6 +24,8 @@ export function ConfiguracaoEmpresaPage() {
   // Aprovação de batidas mobile
   const [aprovacaoAtiva, setAprovacaoAtiva] = useState(false)
   const [savingAprovacao, setSavingAprovacao] = useState(false)
+  const [aprovacaoAutomatica, setAprovacaoAutomatica] = useState(false)
+  const [savingAprovacaoAutomatica, setSavingAprovacaoAutomatica] = useState(false)
 
   // Import inicial: só oferece enquanto a empresa não tiver nenhuma lotação,
   // tabela de horários ou funcionário além do(s) admin(s) usado(s) para o
@@ -73,6 +75,7 @@ export function ConfiguracaoEmpresaPage() {
         setMunicipioId(emp.municipio_id)
         setMunicipioFuso(emp.municipio_fuso_horario)
         setAprovacaoAtiva(Number(emp.aprovacao_mobile_ativa) === 1)
+        setAprovacaoAutomatica(Number(emp.aprovacao_mobile_automatica) === 1)
         if (emp.municipio_nome) {
           setMunicipioQuery(`${emp.municipio_nome} — ${emp.municipio_estado ?? ''}`)
         }
@@ -135,6 +138,21 @@ export function ConfiguracaoEmpresaPage() {
       setFeedback({ type: 'error', msg: 'Erro ao salvar. Tente novamente.' })
     } finally {
       setSavingAprovacao(false)
+    }
+  }
+
+  async function handleToggleAprovacaoAutomatica() {
+    const novoValor = !aprovacaoAutomatica
+    setSavingAprovacaoAutomatica(true)
+    setFeedback(null)
+    try {
+      await updateAprovacaoMobileAutomatica(novoValor)
+      setAprovacaoAutomatica(novoValor)
+      setFeedback({ type: 'ok', msg: 'Configuração salva com sucesso.' })
+    } catch {
+      setFeedback({ type: 'error', msg: 'Erro ao salvar. Tente novamente.' })
+    } finally {
+      setSavingAprovacaoAutomatica(false)
     }
   }
 
@@ -287,6 +305,25 @@ export function ConfiguracaoEmpresaPage() {
         <p className={styles.hint}>
           Com isso ligado, batidas do app ficam pendentes até serem aprovadas ou negadas em
           "Aprovação de Batidas" — a mesma aprovação usada no sistema desktop.
+        </p>
+
+        <label
+          className={styles.field}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: '0.6rem', cursor: aprovacaoAtiva ? 'pointer' : 'not-allowed', marginTop: '0.8rem', opacity: aprovacaoAtiva ? 1 : 0.5 }}
+        >
+          <input
+            type="checkbox"
+            checked={aprovacaoAutomatica}
+            onChange={handleToggleAprovacaoAutomatica}
+            disabled={savingAprovacaoAutomatica || !aprovacaoAtiva}
+          />
+          <span>Aprovar automaticamente batidas dentro da cerca eletrônica e da tolerância do turno</span>
+        </label>
+        <p className={styles.hint}>
+          Ao importar marcações, batidas pendentes que estiverem dentro da cerca eletrônica
+          configurada (quando exigida) e dentro da tolerância de horário do turno do funcionário
+          são aprovadas automaticamente. As demais continuam pendentes para revisão manual.
+          {!aprovacaoAtiva && ' Requer a aprovação de batidas mobile ligada acima.'}
         </p>
       </div>
     </div>

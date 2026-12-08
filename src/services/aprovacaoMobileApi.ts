@@ -58,6 +58,19 @@ export async function fetchHistoricoAprovacao(params: {
   return r.data
 }
 
+export async function desfazerDecisaoMobile(item: MarcacaoHistorico): Promise<{ ok: boolean; localRemovida: boolean }> {
+  const r = await apiRequest<{ data: { ok: boolean; localRemovida: boolean } }>('/api/mobile/aprovacao/desfazer', {
+    method: 'POST',
+    body: JSON.stringify({
+      mobile_id: item.mobile_id,
+      funcionario_id: item.funcionario_id,
+      data_hora_utc: item.data_hora_utc,
+      status_atual: item.status,
+    }),
+  })
+  return r.data
+}
+
 export async function decidirMarcacoesMobile(
   itens: MarcacaoPendente[],
   status: 'C' | 'N',

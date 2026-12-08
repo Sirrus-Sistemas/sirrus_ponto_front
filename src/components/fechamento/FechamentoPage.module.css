@@ -1,0 +1,254 @@
+.wrap {
+  background: var(--sp-bg-card);
+  border-radius: 18px;
+  padding: 1.35rem 1.35rem 2rem;
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.06),
+    0 8px 24px rgba(0, 0, 0, 0.06);
+}
+
+.header {
+  margin-bottom: 1.25rem;
+}
+
+.title {
+  margin: 0 0 0.25rem;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--sp-text);
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--sp-text-3);
+}
+
+.formRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  align-items: flex-end;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.field > label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--sp-text-3);
+}
+
+.field select {
+  min-width: 150px;
+  padding: 0.45rem 0.65rem;
+  border-radius: var(--sp-radius-md);
+  border: 1px solid var(--sp-border);
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--sp-text);
+  background: var(--sp-bg-card);
+}
+
+.radioGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  padding-top: 0.2rem;
+}
+
+.radioLabel {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  color: var(--sp-text-2);
+  cursor: pointer;
+}
+
+.btnVerificar {
+  padding: 0.55rem 1.25rem;
+  border-radius: var(--sp-radius-md);
+  border: none;
+  background: var(--sp-accent);
+  color: #fff;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btnVerificar:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.errorMsg {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 8px;
+  background: var(--sp-sirrus-soft);
+  color: var(--sp-sirrus);
+  font-size: 0.88rem;
+}
+
+/* ── Passos ──────────────────────────────────────────────────────── */
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--sp-radius-md);
+  border: 1px solid var(--sp-border);
+  background: var(--sp-bg-canvas);
+}
+
+.stepDone {
+  border-color: #b7e4c7;
+  background: #f3fbf5;
+}
+
+.stepNum {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: var(--sp-bg-card);
+  border: 1px solid var(--sp-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--sp-text-2);
+}
+
+.stepDone .stepNum {
+  background: #2e9e5b;
+  border-color: #2e9e5b;
+  color: #fff;
+}
+
+.stepBody {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.stepTitle {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--sp-text);
+}
+
+.stepDesc {
+  font-size: 0.8rem;
+  color: var(--sp-text-3);
+  margin-top: 0.15rem;
+}
+
+.stepStatus {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.stepLink {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--sp-accent);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.stepLink:hover {
+  text-decoration: underline;
+}
+
+.badgeOk, .badgeWarn {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.badgeOk {
+  background: #d9f2e3;
+  color: #1f7a45;
+}
+
+.badgeWarn {
+  background: #fdecea;
+  color: #b3261e;
+}
+
+.btnFechar, .btnReabrir {
+  padding: 0.5rem 1.1rem;
+  border-radius: var(--sp-radius-md);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btnFechar {
+  border: none;
+  background: #2e9e5b;
+  color: #fff;
+}
+
+.btnFechar:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btnReabrir {
+  border: 1px solid var(--sp-sirrus);
+  background: var(--sp-bg-card);
+  color: var(--sp-sirrus);
+}
+
+.btnReabrir:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ── Fechamentos ativos ──────────────────────────────────────────── */
+.fechamentosAtivos {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--sp-border);
+}
+
+.fechamentosTitle {
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--sp-text-2);
+}
+
+.fechamentosList {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.85rem;
+  color: var(--sp-text-3);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}

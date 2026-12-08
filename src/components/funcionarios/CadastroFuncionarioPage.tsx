@@ -163,6 +163,7 @@ export function CadastroFuncionarioPage() {
   const [searchTerm, setSearchTerm] = useState('')
   const [filtroLotacaoId, setFiltroLotacaoId] = useState<number | ''>('')
   const [filtroCargo, setFiltroCargo] = useState('')
+  const [filtroAtivo, setFiltroAtivo] = useState<'' | '1' | '0'>('')
   const [loadingList, setLoadingList] = useState(false)
   const LIST_LIMIT = 15
 
@@ -242,6 +243,7 @@ export function CadastroFuncionarioPage() {
           search: searchTerm.trim(),
           lotacao_id: filtroLotacaoId || undefined,
           cargo: filtroCargo.trim() || undefined,
+          ativo: filtroAtivo === '' ? undefined : Number(filtroAtivo),
           page: listPage,
           limit: LIST_LIMIT,
         })
@@ -257,7 +259,7 @@ export function CadastroFuncionarioPage() {
       }
     }, searchTerm || filtroCargo ? 400 : 0)
     return () => { cancelled = true; clearTimeout(timer) }
-  }, [view, searchTerm, filtroLotacaoId, filtroCargo, listPage])
+  }, [view, searchTerm, filtroLotacaoId, filtroCargo, filtroAtivo, listPage])
 
   // ── Form helpers
   const update =
@@ -591,6 +593,15 @@ export function CadastroFuncionarioPage() {
             onChange={(e) => { setFiltroCargo(e.target.value); setListPage(1) }}
             className={styles.filterInput}
           />
+          <select
+            value={filtroAtivo}
+            onChange={(e) => { setFiltroAtivo(e.target.value as '' | '1' | '0'); setListPage(1) }}
+            className={styles.filterSelect}
+          >
+            <option value="">Ativos e inativos</option>
+            <option value="1">Somente ativos</option>
+            <option value="0">Somente inativos</option>
+          </select>
         </div>
 
         <div className={styles.tableCard}>

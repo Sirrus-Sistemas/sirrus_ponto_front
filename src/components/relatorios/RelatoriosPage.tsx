@@ -7,11 +7,13 @@ import { RelatorioOcorrenciasTab } from './RelatorioOcorrenciasTab'
 import { RelatorioBancoHorasTab } from './RelatorioBancoHorasTab'
 import { RelatorioHorasExtrasTab } from './RelatorioHorasExtrasTab'
 import { RelatorioAuditoriaTab } from './RelatorioAuditoriaTab'
+import { RelatorioBatidasNegadasTab } from './RelatorioBatidasNegadasTab'
+import { RelatorioPontualidadeTab } from './RelatorioPontualidadeTab'
 import styles from './RelatoriosPage.module.css'
 
 // ─── Tab definitions ──────────────────────────────────────────────────────────
 
-type TabId = 'espelho' | 'funcionarios' | 'faltas' | 'atrasos' | 'ocorrencias' | 'banco_horas' | 'horas_extras' | 'auditoria'
+type TabId = 'espelho' | 'funcionarios' | 'faltas' | 'atrasos' | 'ocorrencias' | 'banco_horas' | 'horas_extras' | 'pontualidade' | 'batidas_negadas' | 'auditoria'
 
 const TABS: { id: TabId; label: string }[] = [
   { id: 'espelho',      label: 'Folha de Ponto' },
@@ -21,6 +23,8 @@ const TABS: { id: TabId; label: string }[] = [
   { id: 'ocorrencias',  label: 'Ocorrências' },
   { id: 'banco_horas',  label: 'Banco de Horas' },
   { id: 'horas_extras', label: 'Horas Extras' },
+  { id: 'pontualidade', label: 'Pontualidade' },
+  { id: 'batidas_negadas', label: 'Batidas Negadas (Mobile)' },
   { id: 'auditoria',    label: 'Auditoria' },
 ]
 
@@ -75,6 +79,8 @@ export function RelatoriosPage() {
         {activeTab === 'ocorrencias'  && <RelatorioOcorrenciasTab />}
         {activeTab === 'banco_horas'  && <RelatorioBancoHorasTab />}
         {activeTab === 'horas_extras' && <RelatorioHorasExtrasTab />}
+        {activeTab === 'pontualidade' && <RelatorioPontualidadeTab />}
+        {activeTab === 'batidas_negadas' && <RelatorioBatidasNegadasTab />}
         {activeTab === 'auditoria'    && <RelatorioAuditoriaTab />}
       </div>
     </div>
