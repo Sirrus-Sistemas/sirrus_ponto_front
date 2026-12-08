@@ -82,6 +82,8 @@ type FormState = {
   filial_id: string
   departamento_id: string
   turno_id: string
+  /** Só usado na edição, quando o turno muda — a partir de quando o novo turno vale pro cálculo (não mexe no passado). */
+  turno_vigencia_inicio: string
   lotacao_id: string
   role: 'admin' | 'gestor' | 'funcionario'
   usa_escala: boolean
@@ -117,6 +119,7 @@ const emptyForm = (): FormState => ({
   filial_id: '',
   departamento_id: '',
   turno_id: '',
+  turno_vigencia_inicio: '',
   lotacao_id: '',
   role: 'funcionario',
   usa_escala: false,
@@ -305,6 +308,7 @@ export function CadastroFuncionarioPage() {
         filial_id:       validFilial  ? String(func.filial_id)       : '',
         departamento_id: validDepto   ? String(func.departamento_id) : '',
         turno_id:        validTurno   ? String(func.turno_id)        : '',
+        turno_vigencia_inicio: '',
         lotacao_id:      validLotacao ? String(func.lotacao_id)      : '',
         role: func.role ?? 'funcionario',
         usa_escala: !!func.usa_escala,
@@ -489,6 +493,7 @@ export function CadastroFuncionarioPage() {
           filial_id: form.filial_id ? Number(form.filial_id) : null,
           departamento_id: form.departamento_id ? Number(form.departamento_id) : null,
           turno_id: form.turno_id ? Number(form.turno_id) : null,
+          turno_vigencia_inicio: form.turno_vigencia_inicio || null,
           lotacao_id: form.lotacao_id ? Number(form.lotacao_id) : null,
           cep: form.cep.trim() || null,
           logradouro: form.logradouro.trim() || null,
@@ -984,6 +989,20 @@ export function CadastroFuncionarioPage() {
                 <p className={styles.hint}>
                   {selectedTurno.nome} · {horaParaInput(selectedTurno.entrada)}–{horaParaInput(selectedTurno.saida)} · {selectedTurno.batidas_esperadas_dia ?? 8} bat./dia
                 </p>
+              )}
+              {editingId != null && form.turno_id !== (originalFormRef.current?.turno_id ?? '') && (
+                <div className={styles.field} style={{ marginTop: '0.5rem' }}>
+                  <label htmlFor="cf-turno-vigencia">A partir de quando vale esse turno?</label>
+                  <input
+                    id="cf-turno-vigencia"
+                    type="date"
+                    value={form.turno_vigencia_inicio}
+                    onChange={update('turno_vigencia_inicio')}
+                  />
+                  <p className={styles.hint}>
+                    Meses anteriores a essa data continuam calculados com o turno antigo. Em branco, vale a partir de hoje.
+                  </p>
+                </div>
               )}
             </div>
 

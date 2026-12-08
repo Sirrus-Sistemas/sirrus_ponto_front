@@ -127,6 +127,9 @@ export function EspelhoPontoPage() {
   const [selectedLotacaoId, setSelectedLotacaoId] = useState<number | null>(null)
 
   const podeVerOutros = me?.role === 'admin' || me?.role === 'gestor'
+  // Gestor/admin "não bate ponto" não tem espelho próprio — não existe o que
+  // carregar pra ele mesmo, só pra quem ele selecionar no filtro.
+  const naoBatePonto = podeVerOutros && me?.controla_ponto === 0
 
   const funcionariosFiltrados = useMemo(() => {
     if (!selectedLotacaoId) return funcionarios
@@ -192,6 +195,14 @@ export function EspelhoPontoPage() {
   }, [])
 
   const load = useCallback(async () => {
+    // Sem funcionário selecionado, não tem o que buscar: não existe "meu
+    // espelho" pra quem não bate ponto.
+    if (naoBatePonto && !selectedFuncId) {
+      setData(null)
+      setError(null)
+      setLoading(false)
+      return
+    }
     setLoading(true)
     setError(null)
     try {
@@ -204,7 +215,7 @@ export function EspelhoPontoPage() {
     } finally {
       setLoading(false)
     }
-  }, [ano, mes, selectedFuncId])
+  }, [ano, mes, selectedFuncId, naoBatePonto])
 
   useEffect(() => {
     void load()
@@ -277,7 +288,7 @@ export function EspelhoPontoPage() {
                       setSelectedFuncId(e.target.value === '' ? null : Number(e.target.value))
                     }
                   >
-                    <option value="">Meu espelho</option>
+                    <option value="">{naoBatePonto ? 'Selecione um funcionário' : 'Meu espelho'}</option>
                     {funcionariosFiltrados.map((f) => (
                       <option key={f.id} value={f.id}>
                         {f.nome}
@@ -335,6 +346,8 @@ export function EspelhoPontoPage() {
 
       {loading ? (
         <p className={styles.loading}>Carregando espelho…</p>
+      ) : naoBatePonto && !selectedFuncId ? (
+        <p className={styles.feedback}>Selecione um funcionário acima para ver o espelho de ponto.</p>
       ) : data ? (
         <>
           <div className={styles.summary}>

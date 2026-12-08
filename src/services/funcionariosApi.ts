@@ -51,6 +51,8 @@ export type UpdateFuncionarioPayload = {
   filial_id?: number | null
   departamento_id?: number | null
   turno_id?: number | null
+  /** Só quando turno_id muda — a partir de quando o novo turno vale pro cálculo (não mexe em meses anteriores). Em branco, backend usa hoje. */
+  turno_vigencia_inicio?: string | null
   lotacao_id?: number | null
   role?: 'admin' | 'gestor' | 'funcionario'
   ativo?: number
