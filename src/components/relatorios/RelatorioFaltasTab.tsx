@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { fetchFuncionarios, type FuncionarioListItem } from '../../services/funcionariosApi'
+import { fetchLotacoes, type Lotacao } from '../../services/lotacoesApi'
 import { fetchEspelho } from '../../services/espelhoApi'
 import { RelatorioPrintLayout } from './RelatorioPrintLayout'
 import styles from './RelatoriosPage.module.css'
@@ -37,6 +38,9 @@ export function RelatorioFaltasTab() {
   const [mes, setMes] = useState(now.getMonth() + 1)
   const [ano, setAno] = useState(now.getFullYear())
   const [filialId, setFilialId] = useState<number | ''>('')
+  const [lotacaoId, setLotacaoId] = useState<number | ''>('')
+  const [funcionarioId, setFuncionarioId] = useState<number | ''>('')
+  const [lotacoes, setLotacoes] = useState<Lotacao[]>([])
   const [todos, setTodos] = useState<FuncionarioListItem[]>([])
   const [rows, setRows] = useState<FaltaRow[] | null>(null)
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null)
@@ -47,7 +51,21 @@ export function RelatorioFaltasTab() {
     fetchFuncionarios({ limit: 1000, ativo: 1, controla_ponto: 1 })
       .then((r) => setTodos(r.data))
       .catch(() => {})
+    fetchLotacoes().then(setLotacoes).catch(() => {})
   }, [])
+
+  // Lista de funcionários restrita pela filial/lotação já escolhidas.
+  const funcionariosFiltrados = useMemo(() => {
+    return todos
+      .filter((f) => (filialId === '' || f.filial_id === filialId) && (lotacaoId === '' || f.lotacao_id === lotacaoId))
+      .sort((a, b) => a.nome.localeCompare(b.nome))
+  }, [todos, filialId, lotacaoId])
+
+  useEffect(() => {
+    if (funcionarioId !== '' && !funcionariosFiltrados.some((f) => f.id === funcionarioId)) {
+      setFuncionarioId('')
+    }
+  }, [funcionariosFiltrados, funcionarioId])
 
   const filiais = useMemo<FilialOption[]>(() => {
     const seen = new Map<number, string>()
@@ -79,9 +97,9 @@ export function RelatorioFaltasTab() {
     setRows(null)
     abortRef.current = false
 
-    const lista = filialId !== ''
-      ? todos.filter((f) => f.filial_id === filialId)
-      : todos
+    const lista = funcionarioId !== ''
+      ? todos.filter((f) => f.id === funcionarioId)
+      : funcionariosFiltrados
 
     if (!lista.length) {
       setError('Nenhum funcionário encontrado.')
@@ -113,7 +131,7 @@ export function RelatorioFaltasTab() {
 
     setProgress(null)
     setRows(result)
-  }, [todos, filialId, ano, mes])
+  }, [todos, funcionariosFiltrados, funcionarioId, ano, mes])
 
   const progressPct = progress ? Math.round((progress.done / progress.total) * 100) : 0
 
@@ -143,6 +161,24 @@ export function RelatorioFaltasTab() {
             <select value={filialId} onChange={(e) => setFilialId(e.target.value === '' ? '' : Number(e.target.value))}>
               <option value="">Todas</option>
               {filiais.map((f) => (
+                <option key={f.id} value={f.id}>{f.nome}</option>
+              ))}
+            </select>
+          </div>
+          <div className={styles.field}>
+            <label>Lotação</label>
+            <select value={lotacaoId} onChange={(e) => setLotacaoId(e.target.value === '' ? '' : Number(e.target.value))}>
+              <option value="">Todas</option>
+              {lotacoes.map((l) => (
+                <option key={l.id} value={l.id}>{l.nome}</option>
+              ))}
+            </select>
+          </div>
+          <div className={styles.field}>
+            <label>Funcionário</label>
+            <select value={funcionarioId} onChange={(e) => setFuncionarioId(e.target.value === '' ? '' : Number(e.target.value))}>
+              <option value="">Todos</option>
+              {funcionariosFiltrados.map((f) => (
                 <option key={f.id} value={f.id}>{f.nome}</option>
               ))}
             </select>

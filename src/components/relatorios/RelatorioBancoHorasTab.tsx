@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { fetchFiliais, type Filial } from '../../services/filiaisApi'
 import { fetchLotacoes, type Lotacao } from '../../services/lotacoesApi'
+import { fetchFuncionarios, type FuncionarioListItem } from '../../services/funcionariosApi'
 import { fetchRelatorioBancoHoras, type SaldoEmpresaBancoHoras } from '../../services/bancoHorasApi'
 import { RelatorioPrintLayout } from './RelatorioPrintLayout'
 import styles from './RelatoriosPage.module.css'
@@ -25,8 +26,10 @@ function labelMesReferencia(mesReferencia: string): string {
 export function RelatorioBancoHorasTab() {
   const [filiais, setFiliais] = useState<Filial[]>([])
   const [lotacoes, setLotacoes] = useState<Lotacao[]>([])
+  const [funcionarios, setFuncionarios] = useState<FuncionarioListItem[]>([])
   const [filialId, setFilialId] = useState<number | ''>('')
   const [lotacaoId, setLotacaoId] = useState<number | ''>('')
+  const [funcionarioId, setFuncionarioId] = useState<number | ''>('')
   const [mesReferencia, setMesReferencia] = useState('') // "" = saldo atual real (todo o histórico)
 
   const [rows, setRows] = useState<SaldoEmpresaBancoHoras[] | null>(null)
@@ -36,7 +39,22 @@ export function RelatorioBancoHorasTab() {
   useEffect(() => {
     fetchFiliais().then(setFiliais).catch(() => {})
     fetchLotacoes().then(setLotacoes).catch(() => {})
+    fetchFuncionarios({ limit: 1000, ativo: 1, controla_ponto: 1 }).then((r) => setFuncionarios(r.data)).catch(() => {})
   }, [])
+
+  // Lista de funcionários restrita pela filial/lotação já escolhidas, pra não
+  // deixar escolher alguém fora do escopo filtrado acima.
+  const funcionariosFiltrados = useMemo(() => {
+    return funcionarios
+      .filter((f) => (filialId === '' || f.filial_id === filialId) && (lotacaoId === '' || f.lotacao_id === lotacaoId))
+      .sort((a, b) => a.nome.localeCompare(b.nome))
+  }, [funcionarios, filialId, lotacaoId])
+
+  useEffect(() => {
+    if (funcionarioId !== '' && !funcionariosFiltrados.some((f) => f.id === funcionarioId)) {
+      setFuncionarioId('')
+    }
+  }, [funcionariosFiltrados, funcionarioId])
 
   const printCompanyName = useMemo(() => {
     if (filialId !== '') return filiais.find((f) => f.id === filialId)?.nome ?? 'Empresa'
@@ -50,6 +68,7 @@ export function RelatorioBancoHorasTab() {
       const data = await fetchRelatorioBancoHoras({
         filialId: filialId || undefined,
         lotacaoId: lotacaoId || undefined,
+        funcionarioId: funcionarioId || undefined,
         mesReferencia: mesReferencia || undefined,
       })
       setRows(data)
@@ -59,7 +78,7 @@ export function RelatorioBancoHorasTab() {
     } finally {
       setLoading(false)
     }
-  }, [filialId, lotacaoId, mesReferencia])
+  }, [filialId, lotacaoId, funcionarioId, mesReferencia])
 
   const totais = useMemo(() => {
     if (!rows) return null
@@ -96,6 +115,15 @@ export function RelatorioBancoHorasTab() {
               <option value="">Todas</option>
               {lotacoes.map((l) => (
                 <option key={l.id} value={l.id}>{l.nome}</option>
+              ))}
+            </select>
+          </div>
+          <div className={styles.field}>
+            <label>Funcionário</label>
+            <select value={funcionarioId} onChange={(e) => setFuncionarioId(e.target.value === '' ? '' : Number(e.target.value))}>
+              <option value="">Todos</option>
+              {funcionariosFiltrados.map((f) => (
+                <option key={f.id} value={f.id}>{f.nome}</option>
               ))}
             </select>
           </div>

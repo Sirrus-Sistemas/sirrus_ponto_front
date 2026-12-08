@@ -73,11 +73,13 @@ export type SaldoEmpresaBancoHoras = {
 export async function fetchRelatorioBancoHoras(params?: {
   filialId?: number
   lotacaoId?: number
+  funcionarioId?: number
   mesReferencia?: string // "YYYY-MM" — saldo "até o fim desse mês"; omitido = saldo atual real
 }): Promise<SaldoEmpresaBancoHoras[]> {
   const qs = new URLSearchParams()
   if (params?.filialId) qs.set('filial_id', String(params.filialId))
   if (params?.lotacaoId) qs.set('lotacao_id', String(params.lotacaoId))
+  if (params?.funcionarioId) qs.set('funcionario_id', String(params.funcionarioId))
   if (params?.mesReferencia) qs.set('mes_referencia', params.mesReferencia)
   const query = qs.toString() ? `?${qs}` : ''
   const r = await apiRequest<{ data: SaldoEmpresaBancoHoras[] }>(`/api/banco-horas/relatorio/saldos${query}`)

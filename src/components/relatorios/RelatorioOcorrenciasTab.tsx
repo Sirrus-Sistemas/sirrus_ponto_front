@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { fetchFuncionarios, type FuncionarioListItem } from '../../services/funcionariosApi'
+import { fetchLotacoes, type Lotacao } from '../../services/lotacoesApi'
 import { fetchOcorrencias, type Ocorrencia } from '../../services/ocorrenciasApi'
 import { RelatorioPrintLayout } from './RelatorioPrintLayout'
 import styles from './RelatoriosPage.module.css'
@@ -23,6 +24,9 @@ export function RelatorioOcorrenciasTab() {
   const [mes, setMes] = useState(now.getMonth() + 1)
   const [ano, setAno] = useState(now.getFullYear())
   const [filialId, setFilialId] = useState<number | ''>('')
+  const [lotacaoId, setLotacaoId] = useState<number | ''>('')
+  const [funcionarioId, setFuncionarioId] = useState<number | ''>('')
+  const [lotacoes, setLotacoes] = useState<Lotacao[]>([])
   const [todos, setTodos] = useState<FuncionarioListItem[]>([])
   const [ocorrencias, setOcorrencias] = useState<Ocorrencia[] | null>(null)
   const [loading, setLoading] = useState(false)
@@ -33,7 +37,21 @@ export function RelatorioOcorrenciasTab() {
     fetchFuncionarios({ limit: 1000, ativo: 1, controla_ponto: 1 })
       .then((r) => setTodos(r.data))
       .catch(() => {})
+    fetchLotacoes().then(setLotacoes).catch(() => {})
   }, [])
+
+  // Lista de funcionários restrita pela filial/lotação já escolhidas.
+  const funcionariosFiltrados = useMemo(() => {
+    return todos
+      .filter((f) => (filialId === '' || f.filial_id === filialId) && (lotacaoId === '' || f.lotacao_id === lotacaoId))
+      .sort((a, b) => a.nome.localeCompare(b.nome))
+  }, [todos, filialId, lotacaoId])
+
+  useEffect(() => {
+    if (funcionarioId !== '' && !funcionariosFiltrados.some((f) => f.id === funcionarioId)) {
+      setFuncionarioId('')
+    }
+  }, [funcionariosFiltrados, funcionarioId])
 
   const filiais = useMemo<FilialOption[]>(() => {
     const seen = new Map<number, string>()
@@ -75,17 +93,18 @@ export function RelatorioOcorrenciasTab() {
     }
   }, [ano, mes])
 
-  // Filter by filial locally using the funcionários list
-  const funcFilialSet = useMemo(() => {
-    if (filialId === '') return null
-    return new Set(todos.filter((f) => f.filial_id === (filialId as number)).map((f) => f.id))
-  }, [todos, filialId])
+  // Filtra por filial/lotação/funcionário localmente usando a lista de funcionários
+  const funcPermitidosSet = useMemo(() => {
+    if (filialId === '' && lotacaoId === '' && funcionarioId === '') return null
+    const base = funcionarioId !== '' ? funcionariosFiltrados.filter((f) => f.id === funcionarioId) : funcionariosFiltrados
+    return new Set(base.map((f) => f.id))
+  }, [funcionariosFiltrados, filialId, lotacaoId, funcionarioId])
 
   const filtered = useMemo(() => {
     if (!ocorrencias) return null
-    if (!funcFilialSet) return ocorrencias
-    return ocorrencias.filter((o) => funcFilialSet.has(o.funcionario_id))
-  }, [ocorrencias, funcFilialSet])
+    if (!funcPermitidosSet) return ocorrencias
+    return ocorrencias.filter((o) => funcPermitidosSet.has(o.funcionario_id))
+  }, [ocorrencias, funcPermitidosSet])
 
   function periodoStr(o: Ocorrencia): string {
     if (o.data_inicio === o.data_fim) return fmtDate(o.data_inicio)
@@ -123,6 +142,24 @@ export function RelatorioOcorrenciasTab() {
             <select value={filialId} onChange={(e) => setFilialId(e.target.value === '' ? '' : Number(e.target.value))}>
               <option value="">Todas</option>
               {filiais.map((f) => (
+                <option key={f.id} value={f.id}>{f.nome}</option>
+              ))}
+            </select>
+          </div>
+          <div className={styles.field}>
+            <label>Lotação</label>
+            <select value={lotacaoId} onChange={(e) => setLotacaoId(e.target.value === '' ? '' : Number(e.target.value))}>
+              <option value="">Todas</option>
+              {lotacoes.map((l) => (
+                <option key={l.id} value={l.id}>{l.nome}</option>
+              ))}
+            </select>
+          </div>
+          <div className={styles.field}>
+            <label>Funcionário</label>
+            <select value={funcionarioId} onChange={(e) => setFuncionarioId(e.target.value === '' ? '' : Number(e.target.value))}>
+              <option value="">Todos</option>
+              {funcionariosFiltrados.map((f) => (
                 <option key={f.id} value={f.id}>{f.nome}</option>
               ))}
             </select>
