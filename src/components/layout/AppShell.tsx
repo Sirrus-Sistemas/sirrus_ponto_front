@@ -6,6 +6,7 @@ import { logoutRequest } from '../../services/authApi'
 import { fetchMe, type FuncionarioMe } from '../../services/userApi'
 import { fetchEmpresa } from '../../services/empresaApi'
 import styles from './AppShell.module.css'
+import { AssistenteWidget } from './AssistenteWidget'
 
 const SIDEBAR_COLLAPSED_KEY = 'sp_sidebar_collapsed'
 
@@ -335,6 +336,7 @@ export function AppShell() {
           </main>
         </div>
       </div>
+      <AssistenteWidget />
     </div>
   )
 }
