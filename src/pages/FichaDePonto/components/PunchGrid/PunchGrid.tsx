@@ -3,6 +3,7 @@ import type { DayRow, Punch } from '../../types';
 import { PunchRow, type CellDragHandlers } from './PunchRow';
 import { DayActionMenu, type DayActionMenuContext } from './DayActionMenu';
 import { OcorrenciaModal } from './OcorrenciaModal';
+import { OcorrenciaLoteModal } from './OcorrenciaLoteModal';
 import { JustificativaManualModal } from './JustificativaManualModal';
 import { AlterarTabelaHorarioModal } from './AlterarTabelaHorarioModal';
 import { SidePanel } from './SidePanel';
@@ -18,6 +19,7 @@ interface PunchGridProps {
   funcionarioNome: string;
   turnoId: number | null;
   tzOffset: string | null;
+  lotacaoId?: number | null;
   onReload: () => void;
   reloading?: boolean;
   canEdit?: boolean;
@@ -63,9 +65,10 @@ const makeCellKey = (row: DayRow, slotIndex: number) =>
 const formatDay = (row: DayRow) =>
   `${String(row.day).padStart(2, '0')}/${String(row.month).padStart(2, '0')}`;
 
-export function PunchGrid({ days, funcionarioId, funcionarioNome, turnoId, tzOffset, onReload, reloading, canEdit, onToggleBloqueio }: PunchGridProps) {
+export function PunchGrid({ days, funcionarioId, funcionarioNome, turnoId, tzOffset, lotacaoId, onReload, reloading, canEdit, onToggleBloqueio }: PunchGridProps) {
   const [menuCtx, setMenuCtx] = useState<DayActionMenuContext | null>(null);
   const [ocorrenciaModal, setOcorrenciaModal] = useState<OcorrenciaModalState | null>(null);
+  const [ocorrenciaLoteModal, setOcorrenciaLoteModal] = useState<OcorrenciaModalState | null>(null);
   const [tabelaHorarioModal, setTabelaHorarioModal] = useState<OcorrenciaModalState | null>(null);
   const [justManualCtx, setJustManualCtx] = useState<DayActionMenuContext | null>(null);
   const [actionMsg, setActionMsg] = useState<{ type: 'ok' | 'error'; text: string } | null>(null);
@@ -320,6 +323,13 @@ export function PunchGrid({ days, funcionarioId, funcionarioNome, turnoId, tzOff
     setOcorrenciaModal({ dataInicio: date, dataFim: date });
   }
 
+  function handleLancarOcorrenciaLote(ctx: DayActionMenuContext) {
+    const { row } = ctx;
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const date = `${row.year}-${pad(row.month)}-${pad(row.day)}`;
+    setOcorrenciaLoteModal({ dataInicio: date, dataFim: date });
+  }
+
   function handleAlterarTabelaHorario(ctx: DayActionMenuContext) {
     const { row } = ctx;
     const pad = (n: number) => String(n).padStart(2, '0');
@@ -572,6 +582,7 @@ export function PunchGrid({ days, funcionarioId, funcionarioNome, turnoId, tzOff
           onDesconsiderar={(ctx) => void handleDesconsiderar(ctx)}
           onReconsiderar={(ctx) => void handleReconsiderar(ctx)}
           onLancarOcorrencia={handleLancarOcorrencia}
+          onLancarOcorrenciaLote={handleLancarOcorrenciaLote}
           onAlterarTabelaHorario={handleAlterarTabelaHorario}
           onJustificativaAutomatica={(ctx) => void handleJustificativaAutomatica(ctx)}
           onJustificativaManual={handleJustificativaManual}
@@ -591,6 +602,18 @@ export function PunchGrid({ days, funcionarioId, funcionarioNome, turnoId, tzOff
           onSuccess={() => {
             setOcorrenciaModal(null);
             showMsg('ok', 'Ocorrência lançada com sucesso.');
+            onReload();
+          }}
+        />
+      )}
+
+      {ocorrenciaLoteModal && (
+        <OcorrenciaLoteModal
+          lotacaoIdInicial={lotacaoId}
+          dataInicio={ocorrenciaLoteModal.dataInicio}
+          dataFim={ocorrenciaLoteModal.dataFim}
+          onClose={() => setOcorrenciaLoteModal(null)}
+          onSuccess={() => {
             onReload();
           }}
         />

@@ -230,3 +230,31 @@
 .btnGhost:hover {
   background: #f1f5f9;
 }
+
+.resultBox {
+  background: var(--sp-bg-canvas, #f8fafc);
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.resultSummary {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--sp-text);
+  margin: 0 0 0.5rem;
+}
+
+.resultErrors {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.resultErrors li {
+  font-size: 0.85rem;
+  color: var(--sp-sirrus, #dc2626);
+}

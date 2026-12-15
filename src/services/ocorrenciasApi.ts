@@ -114,6 +114,33 @@ export async function deleteOcorrencia(id: number): Promise<void> {
   await apiRequest(`/api/ocorrencias/${id}`, { method: 'DELETE' })
 }
 
+export type OcorrenciaLotePayload = {
+  lotacao_id: number
+  data_inicio: string
+  data_fim: string
+  tipo_ocorrencia_id: number
+  turno: TurnoOcorrencia
+  tipo_hora: TipoHora
+  quantidade_horas?: number | null
+  informativa?: number
+  descricao?: string | null
+}
+
+export type OcorrenciaLoteResultado = {
+  lancadas: number
+  ignoradas: number
+  total: number
+  erros: { funcionario_id: number; funcionario_nome: string; error: string }[]
+}
+
+export async function createOcorrenciaLote(payload: OcorrenciaLotePayload): Promise<OcorrenciaLoteResultado> {
+  const res = await apiRequest<{ data: OcorrenciaLoteResultado; message?: string }>('/api/ocorrencias/lote', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+  return res.data
+}
+
 export type ExcluirOcorrenciasMassaResultado = {
   excluidas: number
 }

@@ -45,6 +45,16 @@ export function FichaDePonto() {
     return null;
   }, [selectedFuncId, funcionarios, me]);
 
+  const lotacaoId = useMemo(() => {
+    if (selectedFuncId) {
+      return funcionarios.find((f) => f.id === selectedFuncId)?.lotacao_id ?? null;
+    }
+    if (me && funcionarios.length > 0) {
+      return funcionarios.find((f) => f.id === me.id)?.lotacao_id ?? null;
+    }
+    return null;
+  }, [selectedFuncId, funcionarios, me]);
+
   // Injeta a lotação correta no employee sem refazer o fetch
   const dataComLotacao = useMemo(() => {
     if (!data) return null;
@@ -170,6 +180,7 @@ export function FichaDePonto() {
             funcionarioNome={dataComLotacao.employee.fullName}
             turnoId={dataComLotacao.turnoId}
             tzOffset={dataComLotacao.tzOffset}
+            lotacaoId={lotacaoId}
             onReload={reload}
             reloading={loading}
             canEdit={canSelectFunc}

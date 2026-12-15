@@ -18,6 +18,7 @@ interface DayActionMenuProps {
   onDesconsiderar: (ctx: DayActionMenuContext) => void;
   onReconsiderar: (ctx: DayActionMenuContext) => void;
   onLancarOcorrencia: (ctx: DayActionMenuContext) => void;
+  onLancarOcorrenciaLote: (ctx: DayActionMenuContext) => void;
   onAlterarTabelaHorario: (ctx: DayActionMenuContext) => void;
   onJustificativaAutomatica: (ctx: DayActionMenuContext) => void;
   onJustificativaManual: (ctx: DayActionMenuContext) => void;
@@ -26,7 +27,7 @@ interface DayActionMenuProps {
   onExcluirJustificativaManual: (ctx: DayActionMenuContext) => void;
 }
 
-export function DayActionMenu({ ctx, onClose, onDesconsiderar, onReconsiderar, onLancarOcorrencia, onAlterarTabelaHorario, onJustificativaAutomatica, onJustificativaManual, onExcluirOcorrencia, onExcluirJustificativaAutomatica, onExcluirJustificativaManual }: DayActionMenuProps) {
+export function DayActionMenu({ ctx, onClose, onDesconsiderar, onReconsiderar, onLancarOcorrencia, onLancarOcorrenciaLote, onAlterarTabelaHorario, onJustificativaAutomatica, onJustificativaManual, onExcluirOcorrencia, onExcluirJustificativaAutomatica, onExcluirJustificativaManual }: DayActionMenuProps) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -47,7 +48,7 @@ export function DayActionMenu({ ctx, onClose, onDesconsiderar, onReconsiderar, o
   }, [onClose]);
 
   const menuWidth = 260;
-  const menuHeight = 320;
+  const menuHeight = 356;
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const left = ctx.x + menuWidth > vw ? ctx.x - menuWidth : ctx.x;
@@ -92,6 +93,14 @@ export function DayActionMenu({ ctx, onClose, onDesconsiderar, onReconsiderar, o
           onClick={() => { onClose(); onLancarOcorrencia(ctx); }}
         >
           <span className={styles.itemLabel}>Lançar Ocorrência por Período</span>
+        </button>
+
+        <button
+          type="button"
+          className={styles.item}
+          onClick={() => { onClose(); onLancarOcorrenciaLote(ctx); }}
+        >
+          <span className={styles.itemLabel}>Lançar Ocorrência por Lotação</span>
         </button>
 
         <button
