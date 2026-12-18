@@ -1,4 +1,4 @@
-import { apiRequest } from '../lib/api'
+import { apiRequest, ApiError, getApiBaseUrl, getStoredToken, refreshAccessToken } from '../lib/api'
 
 export type TurnoTipo = 'fixo' | 'flexivel' | 'escala'
 
@@ -155,6 +155,101 @@ export async function saveTurnoHorarios(turnoId: number, dias: TurnoHorarioDia[]
     method: 'PUT',
     body: JSON.stringify(body),
   })
+}
+
+// ── Planilha (exportar para o Excel e importar de volta) ─────────────────────
+
+export type PlanilhaErro = { linha: number; campo: string; mensagem: string }
+
+export type PlanilhaTurnoNovo = {
+  nome: string
+  /** Linhas da planilha, ex.: "37 a 44". */
+  linhas: string
+  horas_semanais: string
+  /** Tipo/tolerâncias e o horário de cada dia, já em texto. */
+  detalhes: string[]
+}
+
+export type PlanilhaTurnoAlterado = {
+  codigo: number
+  nome: string
+  linha: number
+  colaboradores: number
+  horas_semanais: { de: string; para: string } | null
+  itens: Array<{ campo: string; de: string; para: string }>
+  avisos: string[]
+}
+
+export type PlanilhaConferencia = {
+  novos: PlanilhaTurnoNovo[]
+  alteracoes: PlanilhaTurnoAlterado[]
+  total: { novos: number; turnos_alterados: number; alteracoes: number }
+  /** Devolvida ao gravar: o backend só grava se a análise ainda for a mesma. */
+  assinatura: string
+}
+
+export type PlanilhaGravada = {
+  novos: Array<{ codigo: number; nome: string }>
+  turnos_alterados: number
+  alteracoes: number
+}
+
+/** Erros linha a linha que o backend devolve (422) quando a planilha tem problemas. */
+export function errosDaPlanilha(err: unknown): PlanilhaErro[] | null {
+  if (!(err instanceof ApiError) || err.status !== 422) return null
+  const erros = (err.body as { erros?: unknown } | null)?.erros
+  return Array.isArray(erros) ? (erros as PlanilhaErro[]) : null
+}
+
+/** Baixa a planilha com todos os turnos ativos (o navegador salva o .xlsx). */
+export async function exportarPlanilhaTurnos(): Promise<void> {
+  const base = getApiBaseUrl()
+  if (!base) throw new ApiError('Defina VITE_API_URL no arquivo .env na raiz do projeto.', 0)
+
+  const baixar = () => {
+    const token = getStoredToken()
+    return fetch(`${base}/api/turnos/planilha/exportar`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    })
+  }
+  let res = await baixar()
+  if (res.status === 401 && (await refreshAccessToken())) res = await baixar()
+  if (!res.ok) throw new ApiError('Não foi possível gerar a planilha.', res.status)
+
+  const blob = await res.blob()
+  const hoje = new Date()
+  const data = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `tabelas-de-horarios-${data}.xlsx`
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  URL.revokeObjectURL(url)
+}
+
+/** Lê a planilha e devolve o que vai mudar, sem gravar nada. */
+export async function conferirPlanilhaTurnos(arquivo: File): Promise<PlanilhaConferencia> {
+  const form = new FormData()
+  form.append('file', arquivo)
+  const res = await apiRequest<{ data: PlanilhaConferencia }>('/api/turnos/planilha/conferir', {
+    method: 'POST',
+    body: form,
+  })
+  return res.data
+}
+
+/** Grava o que foi conferido. 409 = os turnos mudaram depois da conferência. */
+export async function gravarPlanilhaTurnos(arquivo: File, assinatura: string): Promise<PlanilhaGravada> {
+  const form = new FormData()
+  form.append('assinatura', assinatura)
+  form.append('file', arquivo)
+  const res = await apiRequest<{ data: PlanilhaGravada }>('/api/turnos/planilha/gravar', {
+    method: 'POST',
+    body: form,
+  })
+  return res.data
 }
 
 /** Calcula carga em minutos a partir dos horários (client-side, só para exibição) */

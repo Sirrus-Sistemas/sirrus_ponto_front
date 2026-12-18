@@ -46,6 +46,98 @@
   background: #11837e;
 }
 
+/* ── Planilha (exportar / importar) ──────────────────────────────── */
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-shrink: 0;
+}
+
+.planilhaWrap {
+  position: relative;
+}
+
+.btnPlanilha {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border: 1px solid var(--sp-border-strong);
+  border-radius: 9999px;
+  padding: 0.7rem 1.1rem;
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--sp-text);
+  background: var(--sp-bg-card);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btnPlanilha:hover:not(:disabled) {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.btnPlanilha:disabled {
+  opacity: 0.65;
+  cursor: progress;
+}
+
+.planilhaMenu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 50;
+  min-width: 300px;
+  padding: 0.35rem;
+  background: var(--sp-bg-card);
+  border: 1px solid var(--sp-border);
+  border-radius: 12px;
+  box-shadow: var(--sp-shadow-card);
+}
+
+.planilhaItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  width: 100%;
+  padding: 0.6rem 0.7rem;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: var(--sp-text);
+  cursor: pointer;
+}
+
+.planilhaItem:hover {
+  background: var(--sp-primary-soft);
+}
+
+.planilhaItem svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--primary);
+}
+
+.planilhaItem span {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.planilhaItem strong {
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.planilhaItem small {
+  font-size: 0.78rem;
+  color: var(--sp-text-3);
+}
+
 /* ── Two-column layout ───────────────────────────────────────────── */
 .layout {
   display: flex;
@@ -722,5 +814,14 @@
   .pageHeader {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .headerActions > * {
+    flex: 1;
+  }
+
+  .btnPlanilha {
+    width: 100%;
+    justify-content: center;
   }
 }

@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
+import { ChevronDown, Download, FileSpreadsheet, Upload } from 'lucide-react'
 import { ApiError } from '../../lib/api'
 import type { AppShellOutletContext } from '../layout/appShellContext'
 import {
   createTurno,
+  exportarPlanilhaTurnos,
   fetchTurnos,
   fetchTurnoHorarios,
   saveTurnoHorarios,
@@ -18,6 +20,7 @@ import {
 } from '../../services/turnosApi'
 import styles from './CadastroTabelaHorariosPage.module.css'
 import { ColaboradoresModal } from '../colaboradores/ColaboradoresModal'
+import { PlanilhaTurnosModal } from './PlanilhaTurnosModal'
 
 function podeGerirTabelaHorarios(role: string | undefined) {
   return role === 'admin'
@@ -177,6 +180,14 @@ export function CadastroTabelaHorariosPage() {
   const [savingHorarios, setSavingHorarios] = useState(false)
   const [expandedDay, setExpandedDay] = useState<number | null>(null)
 
+  // Planilha: exportar para o Excel / importar de volta
+  const [menuPlanilha, setMenuPlanilha] = useState(false)
+  const [exportando, setExportando] = useState(false)
+  const [avisoPlanilha, setAvisoPlanilha] = useState<string | null>(null)
+  const [arquivoImportar, setArquivoImportar] = useState<File | null>(null)
+  const menuPlanilhaRef = useRef<HTMLDivElement>(null)
+  const inputPlanilhaRef = useRef<HTMLInputElement>(null)
+
   const loadLista = useCallback((opts?: { silent?: boolean }) => {
     const silent = opts?.silent === true
     if (!silent) setLoadingLista(true)
@@ -190,6 +201,58 @@ export function CadastroTabelaHorariosPage() {
 
   useEffect(() => {
     void loadLista()
+  }, [loadLista])
+
+  useEffect(() => {
+    if (!menuPlanilha) return
+    const fechar = (e: MouseEvent) => {
+      if (!menuPlanilhaRef.current?.contains(e.target as Node)) setMenuPlanilha(false)
+    }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuPlanilha(false) }
+    document.addEventListener('mousedown', fechar)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', fechar)
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [menuPlanilha])
+
+  async function exportarPlanilha() {
+    setMenuPlanilha(false)
+    setAvisoPlanilha(null)
+    setExportando(true)
+    try {
+      await exportarPlanilhaTurnos()
+    } catch (err) {
+      setAvisoPlanilha(err instanceof ApiError ? err.message : 'Não foi possível gerar a planilha.')
+    } finally {
+      setExportando(false)
+    }
+  }
+
+  function escolherPlanilha() {
+    setMenuPlanilha(false)
+    setAvisoPlanilha(null)
+    inputPlanilhaRef.current?.click()
+  }
+
+  function onArquivoPlanilha(e: ChangeEvent<HTMLInputElement>) {
+    const arquivo = e.target.files?.[0] ?? null
+    e.target.value = '' // permite escolher o mesmo arquivo de novo depois de corrigir
+    if (arquivo) setArquivoImportar(arquivo)
+  }
+
+  const fecharImportacao = useCallback(() => setArquivoImportar(null), [])
+
+  const onPlanilhaGravada = useCallback(() => {
+    // o turno aberto no formulário pode ter mudado pela planilha: fecha para não regravar o estado antigo
+    setEditingId(null)
+    setForm(emptyForm())
+    setHorariosDia([])
+    setExpandedDay(null)
+    setError(null)
+    setSuccess(null)
+    void loadLista({ silent: true })
   }, [loadLista])
 
   const updateField =
@@ -447,10 +510,58 @@ export function CadastroTabelaHorariosPage() {
             espelho de todos os colaboradores vinculados.
           </p>
         </div>
-        <button type="button" className={styles.btnNew} onClick={startCreating}>
-          + Novo turno
-        </button>
+        <div className={styles.headerActions}>
+          <div className={styles.planilhaWrap} ref={menuPlanilhaRef}>
+            <button
+              type="button"
+              className={styles.btnPlanilha}
+              onClick={() => setMenuPlanilha((v) => !v)}
+              disabled={exportando}
+              aria-haspopup="menu"
+              aria-expanded={menuPlanilha}
+              title="Exportar os turnos para o Excel ou importar a planilha ajustada (altera e cadastra turnos)"
+            >
+              <FileSpreadsheet size={17} />
+              {exportando ? 'Gerando…' : 'Planilha'}
+              <ChevronDown size={15} />
+            </button>
+            {menuPlanilha && (
+              <div className={styles.planilhaMenu} role="menu">
+                <button type="button" role="menuitem" className={styles.planilhaItem} onClick={() => void exportarPlanilha()}>
+                  <Download size={16} />
+                  <span>
+                    <strong>Exportar para o Excel</strong>
+                    <small>Todos os turnos ativos, dia a dia, com as horas calculadas</small>
+                  </span>
+                </button>
+                <button type="button" role="menuitem" className={styles.planilhaItem} onClick={escolherPlanilha}>
+                  <Upload size={16} />
+                  <span>
+                    <strong>Importar planilha</strong>
+                    <small>Confere e mostra o que vai mudar antes de gravar</small>
+                  </span>
+                </button>
+              </div>
+            )}
+            <input
+              ref={inputPlanilhaRef}
+              type="file"
+              accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+              hidden
+              onChange={onArquivoPlanilha}
+            />
+          </div>
+          <button type="button" className={styles.btnNew} onClick={startCreating}>
+            + Novo turno
+          </button>
+        </div>
       </div>
+
+      {avisoPlanilha && (
+        <p className={`${styles.feedback} ${styles.feedbackError}`} role="alert">
+          {avisoPlanilha}
+        </p>
+      )}
 
       <div className={styles.layout}>
         {/* ── Painel esquerdo: lista ── */}
@@ -778,6 +889,14 @@ export function CadastroTabelaHorariosPage() {
           )}
         </main>
       </div>
+
+      {arquivoImportar && (
+        <PlanilhaTurnosModal
+          arquivo={arquivoImportar}
+          onClose={fecharImportacao}
+          onGravado={onPlanilhaGravada}
+        />
+      )}
 
       {modalColab && (
         <ColaboradoresModal
