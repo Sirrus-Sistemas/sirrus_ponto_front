@@ -20,6 +20,8 @@ interface DayActionMenuProps {
   onLancarOcorrencia: (ctx: DayActionMenuContext) => void;
   onLancarOcorrenciaLote: (ctx: DayActionMenuContext) => void;
   onAlterarTabelaHorario: (ctx: DayActionMenuContext) => void;
+  /** Só aparece para lotação com o parâmetro "Permitir alterar turno na ficha de ponto" (ou mês que já tem alteração). */
+  mostrarAlterarTurno?: boolean;
   onJustificativaAutomatica: (ctx: DayActionMenuContext) => void;
   onJustificativaManual: (ctx: DayActionMenuContext) => void;
   onExcluirOcorrencia: (ctx: DayActionMenuContext) => void;
@@ -27,7 +29,7 @@ interface DayActionMenuProps {
   onExcluirJustificativaManual: (ctx: DayActionMenuContext) => void;
 }
 
-export function DayActionMenu({ ctx, onClose, onDesconsiderar, onReconsiderar, onLancarOcorrencia, onLancarOcorrenciaLote, onAlterarTabelaHorario, onJustificativaAutomatica, onJustificativaManual, onExcluirOcorrencia, onExcluirJustificativaAutomatica, onExcluirJustificativaManual }: DayActionMenuProps) {
+export function DayActionMenu({ ctx, onClose, onDesconsiderar, onReconsiderar, onLancarOcorrencia, onLancarOcorrenciaLote, onAlterarTabelaHorario, mostrarAlterarTurno = false, onJustificativaAutomatica, onJustificativaManual, onExcluirOcorrencia, onExcluirJustificativaAutomatica, onExcluirJustificativaManual }: DayActionMenuProps) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -103,13 +105,15 @@ export function DayActionMenu({ ctx, onClose, onDesconsiderar, onReconsiderar, o
           <span className={styles.itemLabel}>Lançar Ocorrência por Lotação</span>
         </button>
 
-        <button
-          type="button"
-          className={styles.item}
-          onClick={() => { onClose(); onAlterarTabelaHorario(ctx); }}
-        >
-          <span className={styles.itemLabel}>Alterar Tabela de Horário por Período</span>
-        </button>
+        {mostrarAlterarTurno && (
+          <button
+            type="button"
+            className={styles.item}
+            onClick={() => { onClose(); onAlterarTabelaHorario(ctx); }}
+          >
+            <span className={styles.itemLabel}>Alterar Turno por Período</span>
+          </button>
+        )}
 
         <button
           type="button"

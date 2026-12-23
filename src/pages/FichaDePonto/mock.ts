@@ -95,4 +95,6 @@ export const MOCK_FICHA: FichaDePontoData = {
   funcionarioId: 80,
   turnoId: null,
   tzOffset: null,
+  permiteAlterarTurno: false,
+  temTurnoAlterado: false,
 };

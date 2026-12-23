@@ -269,6 +269,14 @@ export function EspelhoImpressao({ espelho, pageNum = 1, inline = false }: Props
           </tbody>
         </table>
         <div className={styles.phTurno}>T.Horário:&nbsp;{turnoLabel || '—'}</div>
+        {(meta.turnos_alterados?.length ?? 0) > 0 && (
+          <div className={styles.phTurno}>
+            Turno alterado (*):&nbsp;
+            {meta.turnos_alterados!
+              .map((t) => `${formatDataPrint(t.data_inicio)} a ${formatDataPrint(t.data_fim)}: ${t.turno_id} ${t.turno_nome}`)
+              .join(' · ')}
+          </div>
+        )}
       </div>
 
       {/* ── Tabela principal ──────────────────────────────────────── */}
@@ -411,7 +419,12 @@ export function EspelhoImpressao({ espelho, pageNum = 1, inline = false }: Props
                     {p ? horaMin(p) : '-'}
                   </td>
                 ))}
-                <td className={styles.tdCh} title="Código da tabela de horários">{meta.turno_id ?? '-'}</td>
+                <td
+                  className={`${styles.tdCh} ${dia.turno_alterado ? styles.tdChAlterado : ''}`}
+                  title={dia.turno_alterado ? `Turno alterado neste dia: ${dia.turno_nome ?? ''}` : 'Código da tabela de horários'}
+                >
+                  {(dia.turno_id !== undefined ? dia.turno_id : meta.turno_id) ?? '-'}{dia.turno_alterado ? '*' : ''}
+                </td>
                 <td className={styles.tdTime}>
                   {totalExibicao != null ? minToHHMM(totalExibicao) : '-'}
                 </td>

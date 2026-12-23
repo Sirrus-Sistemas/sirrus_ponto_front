@@ -28,6 +28,8 @@ export type Lotacao = {
   banco_horas_somente_dom_feriado: number
   dividir_extras_50_100: number
   dobrar_100pct_trabalhado: number
+  /** Quando 1, libera "Alterar turno" na Ficha de Ponto para os funcionários desta lotação. */
+  permite_alterar_turno_folha?: number
   calcular_60pct_sabados: number
   sabado_somente_extras: number
   juntar_100pct_sabado_normal: number

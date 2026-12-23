@@ -19,6 +19,8 @@ interface PunchGridProps {
   funcionarioNome: string;
   turnoId: number | null;
   tzOffset: string | null;
+  /** "Alterar turno" no menu do dia: lotação com o parâmetro ligado, ou mês que já tem turno alterado (para desfazer). */
+  mostrarAlterarTurno?: boolean;
   lotacaoId?: number | null;
   onReload: () => void;
   reloading?: boolean;
@@ -65,7 +67,7 @@ const makeCellKey = (row: DayRow, slotIndex: number) =>
 const formatDay = (row: DayRow) =>
   `${String(row.day).padStart(2, '0')}/${String(row.month).padStart(2, '0')}`;
 
-export function PunchGrid({ days, funcionarioId, funcionarioNome, turnoId, tzOffset, lotacaoId, onReload, reloading, canEdit, onToggleBloqueio }: PunchGridProps) {
+export function PunchGrid({ days, funcionarioId, funcionarioNome, turnoId, tzOffset, mostrarAlterarTurno = false, lotacaoId, onReload, reloading, canEdit, onToggleBloqueio }: PunchGridProps) {
   const [menuCtx, setMenuCtx] = useState<DayActionMenuContext | null>(null);
   const [ocorrenciaModal, setOcorrenciaModal] = useState<OcorrenciaModalState | null>(null);
   const [ocorrenciaLoteModal, setOcorrenciaLoteModal] = useState<OcorrenciaModalState | null>(null);
@@ -104,7 +106,8 @@ export function PunchGrid({ days, funcionarioId, funcionarioNome, turnoId, tzOff
 
   function showMsg(type: 'ok' | 'error', text: string) {
     setActionMsg({ type, text });
-    setTimeout(() => setActionMsg(null), 4000);
+    // Mensagem longa (ex.: turno alterado + aviso de escala) precisa de mais tempo pra ser lida.
+    setTimeout(() => setActionMsg(null), text.length > 120 ? 9000 : 4000);
   }
 
   // ── Drag com Pointer Events (confiável em tabelas com scroll) ─────────────
@@ -583,6 +586,7 @@ export function PunchGrid({ days, funcionarioId, funcionarioNome, turnoId, tzOff
           onReconsiderar={(ctx) => void handleReconsiderar(ctx)}
           onLancarOcorrencia={handleLancarOcorrencia}
           onLancarOcorrenciaLote={handleLancarOcorrenciaLote}
+          mostrarAlterarTurno={mostrarAlterarTurno}
           onAlterarTabelaHorario={handleAlterarTabelaHorario}
           onJustificativaAutomatica={(ctx) => void handleJustificativaAutomatica(ctx)}
           onJustificativaManual={handleJustificativaManual}
@@ -624,11 +628,10 @@ export function PunchGrid({ days, funcionarioId, funcionarioNome, turnoId, tzOff
           funcionarioId={funcionarioId}
           funcionarioNome={funcionarioNome}
           dataInicio={tabelaHorarioModal.dataInicio}
-          dataFim={tabelaHorarioModal.dataFim}
           onClose={() => setTabelaHorarioModal(null)}
-          onSuccess={() => {
+          onSuccess={(resultado) => {
             setTabelaHorarioModal(null);
-            showMsg('ok', 'Tabela de horário aplicada ao período com sucesso.');
+            showMsg('ok', [resultado.message, 'A folha foi recalculada.', resultado.aviso].filter(Boolean).join(' '));
             onReload();
           }}
         />

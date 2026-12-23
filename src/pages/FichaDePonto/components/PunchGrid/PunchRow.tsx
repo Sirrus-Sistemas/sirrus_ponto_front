@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Lock, LockOpen, MoreHorizontal, AlertTriangle } from 'lucide-react';
+import { Lock, LockOpen, MoreHorizontal, AlertTriangle, Clock } from 'lucide-react';
 import type { DayRow } from '../../types';
 import { PunchCell } from './PunchCell';
 import { DayStatusBadge } from './DayStatusBadge';
@@ -115,6 +115,15 @@ export function PunchRow({ row, onCellOpen, dragHandlers, draggingKey, dragOverK
             title={`Fora do cálculo (registro original mantido): ${row.desconsideradas!.map((d) => d.time).join(', ')}`}
           >
             {row.desconsideradas!.length} desconsiderada{row.desconsideradas!.length > 1 ? 's' : ''}
+          </span>
+        )}
+        {row.turnoAlterado && (
+          <span
+            className={styles.turnoAlterado}
+            title={`Turno alterado neste dia (Alterar turno): o cálculo usa "${row.turnoNome ?? 'sem turno'}" em vez do turno do cadastro`}
+          >
+            <Clock size={11} />
+            Turno: {row.turnoNome ?? '—'}
           </span>
         )}
         {temPendencia && (

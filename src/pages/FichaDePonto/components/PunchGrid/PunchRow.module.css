@@ -124,3 +124,18 @@
   color: #94A3B8;
   white-space: nowrap;
 }
+
+/* Dia com turno alterado pela ação "Alterar turno" (não é o turno do cadastro) */
+.turnoAlterado {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 2px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #6D28D9;
+  white-space: nowrap;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

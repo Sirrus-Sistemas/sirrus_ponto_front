@@ -27,6 +27,11 @@ export interface DayRow {
   punchMotivos: (string | null)[]; // motivo_edicao de cada marcação (mesma ordem que punchIds)
   horariosPrevistos: string[]; // horários esperados do turno/escala para justificativa automática (HH:MM)
   batidasEsperadas?: number | null; // quantidade de batidas esperadas conforme turno
+  /** Turno usado no cálculo do dia. */
+  turnoId?: number | null;
+  turnoNome?: string | null;
+  /** Dia dentro de um período de "Alterar turno" (não é o turno do cadastro). */
+  turnoAlterado?: boolean;
   bloqueado: boolean;
   /** Mantido por compatibilidade — primeira ocorrência do dia. Ver `ocorrenciaIds` para todas. */
   ocorrenciaId?: number;
@@ -80,4 +85,8 @@ export interface FichaDePontoData {
   funcionarioId: number;
   turnoId: number | null;
   tzOffset: string | null; // ex: "-03:00", "-04:00"
+  /** Lotação libera "Alterar turno" (parâmetro da lotação). */
+  permiteAlterarTurno: boolean;
+  /** Há dias com turno alterado no período exibido (aí a ação aparece mesmo sem o parâmetro, para poder desfazer). */
+  temTurnoAlterado: boolean;
 }

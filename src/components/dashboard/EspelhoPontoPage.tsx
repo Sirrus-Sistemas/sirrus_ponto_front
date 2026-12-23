@@ -354,6 +354,14 @@ export function EspelhoPontoPage() {
             <div className={styles.sumCard}>
               <p className={styles.sumLabel}>Turno</p>
               <p className={styles.sumValue}>{data.meta.turno_nome ?? '—'}</p>
+              {(data.meta.turnos_alterados?.length ?? 0) > 0 && (
+                <p className={styles.sumTurnoAlterado}>
+                  Alterado:{' '}
+                  {data.meta.turnos_alterados!
+                    .map((t) => `${t.data_inicio.slice(8, 10)}/${t.data_inicio.slice(5, 7)} a ${t.data_fim.slice(8, 10)}/${t.data_fim.slice(5, 7)} ${t.turno_nome}`)
+                    .join(' · ')}
+                </p>
+              )}
             </div>
             <div className={styles.sumCard}>
               <p className={styles.sumLabel}>Previsto (dia)</p>
@@ -433,6 +441,11 @@ export function EspelhoPontoPage() {
                       >
                         {dia.modifiers?.includes('feriado') ? 'Feriado' : (STATUS_LABEL[dia.status] ?? dia.status)}
                       </span>
+                      {dia.turno_alterado && (
+                        <span className={styles.turnoAlterado} title="Turno alterado neste dia (não é o turno do cadastro)">
+                          Turno: {dia.turno_nome ?? '—'}
+                        </span>
+                      )}
                     </td>
                     <td className={styles.colBatidas}>
                       {dia.marcacoes.length === 0
@@ -495,6 +508,9 @@ export function EspelhoPontoPage() {
                 ) : dia.feriado ? (
                   <p className={styles.cardFeriadoTxt}>{dia.feriado.descricao}</p>
                 ) : null}
+                {dia.turno_alterado && (
+                  <p className={styles.turnoAlterado}>Turno alterado: {dia.turno_nome ?? '—'}</p>
+                )}
                 <div className={styles.cardDayBat}>{batidasLinha(dia)}</div>
                 <div className={styles.cardMeta}>
                   <span>Prev.: {previstoCell(dia)}</span>

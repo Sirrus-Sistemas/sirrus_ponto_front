@@ -57,6 +57,7 @@ const emptyForm = () => ({
   banco_horas_somente_dom_feriado: false,
   dividir_extras_50_100: false,
   dobrar_100pct_trabalhado: false,
+  permite_alterar_turno_folha: false,
   calcular_60pct_sabados: false,
   sabado_somente_extras: false,
   juntar_100pct_sabado_normal: false,
@@ -88,6 +89,7 @@ function lotacaoParaForm(l: Lotacao): ReturnType<typeof emptyForm> {
     banco_horas_somente_dom_feriado: l.banco_horas_somente_dom_feriado === 1,
     dividir_extras_50_100: l.dividir_extras_50_100 === 1,
     dobrar_100pct_trabalhado: l.dobrar_100pct_trabalhado === 1,
+    permite_alterar_turno_folha: l.permite_alterar_turno_folha === 1,
     calcular_60pct_sabados: l.calcular_60pct_sabados === 1,
     sabado_somente_extras: l.sabado_somente_extras === 1,
     juntar_100pct_sabado_normal: l.juntar_100pct_sabado_normal === 1,
@@ -120,6 +122,7 @@ function formParaPayload(f: ReturnType<typeof emptyForm>): LotacaoPayload {
     banco_horas_somente_dom_feriado: f.banco_horas_somente_dom_feriado ? 1 : 0,
     dividir_extras_50_100: f.dividir_extras_50_100 ? 1 : 0,
     dobrar_100pct_trabalhado: f.dobrar_100pct_trabalhado ? 1 : 0,
+    permite_alterar_turno_folha: f.permite_alterar_turno_folha ? 1 : 0,
     calcular_60pct_sabados: f.calcular_60pct_sabados ? 1 : 0,
     sabado_somente_extras: f.sabado_somente_extras ? 1 : 0,
     juntar_100pct_sabado_normal: f.juntar_100pct_sabado_normal ? 1 : 0,
@@ -467,6 +470,11 @@ export function CadastroLotacoesPage() {
           <div className={styles.paramGroup}>
             <div className={styles.paramGroupTitle}><ClockIcon /> Turno noturno</div>
             <ToggleRow checked={form.calcula_pares_sequenciais_noturno} onChange={toggle('calcula_pares_sequenciais_noturno')} label="Calcular pares sequenciais para turno noturno" desc="Para turnos que cruzam meia-noite: soma pares de batidas em sequência, sem reordenar por data/hora absoluta. Resolve cálculos incorretos de horas." />
+          </div>
+
+          <div className={styles.paramGroup}>
+            <div className={styles.paramGroupTitle}><ClockIcon /> Ficha de ponto</div>
+            <ToggleRow checked={form.permite_alterar_turno_folha} onChange={toggle('permite_alterar_turno_folha')} label="Permitir alterar turno na ficha de ponto" desc="Libera a ação Alterar Turno por Período na Ficha de Ponto dos funcionários desta lotação: em alguns dias do mês a folha calcula com outro turno, sem mudar o cadastro do funcionário. Desligar depois não desfaz o que já foi alterado." />
           </div>
 
           <div className={styles.paramGroup}>

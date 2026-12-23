@@ -16,6 +16,7 @@ const TABELA_LABELS: Record<AuditoriaTabela, string> = {
   ocorrencias: 'Ocorrências',
   funcionarios: 'Funcionários',
   marcacoes_mobile_aprovacao: 'Aprovação Mobile',
+  funcionario_turno_periodo: 'Turno da folha',
 }
 
 const ACAO_LABELS: Record<AuditoriaAcao, string> = {

@@ -1,6 +1,6 @@
 import { apiRequest } from '../lib/api'
 
-export type AuditoriaTabela = 'marcacoes' | 'marcacoes_dia_bloqueado' | 'escalas' | 'ocorrencias' | 'funcionarios' | 'marcacoes_mobile_aprovacao'
+export type AuditoriaTabela = 'marcacoes' | 'marcacoes_dia_bloqueado' | 'escalas' | 'ocorrencias' | 'funcionarios' | 'marcacoes_mobile_aprovacao' | 'funcionario_turno_periodo'
 export type AuditoriaAcao = 'INSERT' | 'UPDATE' | 'DELETE'
 
 export type AuditoriaRegistro = {

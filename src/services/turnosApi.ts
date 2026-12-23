@@ -270,3 +270,65 @@ export function calcCargaDisplay(d: TurnoHorarioDia): string {
   const m = min % 60
   return m === 0 ? `${h}h` : `${h}h ${String(m).padStart(2, '0')}m`
 }
+
+// ─── Turno da folha por período ("Alterar turno" na Ficha de Ponto) ─────────
+// Nos dias do período a folha calcula com outro turno; o cadastro do
+// funcionário não muda. Ver turnoPeriodoService.js no backend.
+
+export type TurnoPeriodo = {
+  id: number
+  turno_id: number
+  turno_nome: string
+  data_inicio: string // YYYY-MM-DD
+  data_fim: string // YYYY-MM-DD
+  alterado_por: string | null
+  alterado_em: string | null
+}
+
+export type TurnosPeriodoMes = {
+  mes_referencia: string // YYYY-MM
+  /** Turno da folha sem alteração (cadastro / histórico). */
+  turno_original: { id: number; nome: string } | null
+  periodos: TurnoPeriodo[]
+  /** Mês fechado: não dá para alterar nem desfazer. */
+  fechado: boolean
+  /** Parâmetro da lotação: sem ele só dá para voltar ao turno original. */
+  permite_alterar: boolean
+}
+
+export type TurnoPeriodoResultado = {
+  message: string
+  /** Ex.: dias do período com escala gerada, que continua mandando nos horários. */
+  aviso?: string | null
+}
+
+export async function fetchTurnosPeriodo(funcionarioId: number, ano: number, mes: number): Promise<TurnosPeriodoMes> {
+  const qs = new URLSearchParams({ funcionario_id: String(funcionarioId), ano: String(ano), mes: String(mes) })
+  const res = await apiRequest<{ success: boolean; data: TurnosPeriodoMes }>(`/api/turnos-periodo?${qs}`)
+  return res.data
+}
+
+export async function alterarTurnoPeriodo(payload: {
+  funcionario_id: number
+  turno_id: number
+  data_inicio: string
+  data_fim: string
+}): Promise<TurnoPeriodoResultado> {
+  const res = await apiRequest<{ success: boolean; data: TurnoPeriodoResultado }>('/api/turnos-periodo', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+  return res.data
+}
+
+export async function restaurarTurnoPeriodo(payload: {
+  funcionario_id: number
+  data_inicio: string
+  data_fim: string
+}): Promise<TurnoPeriodoResultado> {
+  const res = await apiRequest<{ success: boolean; data: TurnoPeriodoResultado }>('/api/turnos-periodo/restaurar', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+  return res.data
+}

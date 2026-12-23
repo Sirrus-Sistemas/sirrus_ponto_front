@@ -121,6 +121,7 @@
 
 .tdTime { text-align: center; font-variant-numeric: tabular-nums; }
 .tdCh   { text-align: center; }
+.tdChAlterado { font-weight: 700; }
 .tdMotivo { text-align: left; white-space: normal !important; overflow: visible; font-size: 5.5pt; }
 
 /* Column widths */

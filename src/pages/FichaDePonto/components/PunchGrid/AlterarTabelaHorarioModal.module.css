@@ -1,0 +1,99 @@
+/* Complementa OcorrenciaModal.module.css: situação do turno na folha do mês */
+.situacao {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: -0.5rem 0 1.1rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--sp-border, #e2e8f0);
+  border-radius: 10px;
+}
+
+.linha {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.rotulo {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--sp-text-3, #64748b);
+}
+
+.valor {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--sp-text-1, #0f172a);
+}
+
+.alteracoes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: 8px;
+  background: #f5f3ff;
+  font-size: 0.86rem;
+  color: #4c1d95;
+}
+
+.itemTexto {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.autor {
+  color: var(--sp-text-3, #64748b);
+  font-size: 0.8rem;
+}
+
+.btnRestaurar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex-shrink: 0;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid #c4b5fd;
+  border-radius: 7px;
+  background: #fff;
+  color: #5b21b6;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btnRestaurar:hover:not(:disabled) {
+  background: #ede9fe;
+}
+
+.btnRestaurar:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+@media (max-width: 560px) {
+  .item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

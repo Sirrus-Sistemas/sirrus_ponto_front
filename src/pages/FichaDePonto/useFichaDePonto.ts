@@ -257,6 +257,9 @@ function buildDays(payload: EspelhoPayload, bloqueadoMap: Record<string, boolean
       punchMotivos,
       horariosPrevistos: dia.horarios_previstos ?? [],
       batidasEsperadas: dia.batidas_esperadas ?? null,
+      turnoId: dia.turno_id ?? null,
+      turnoNome: dia.turno_nome ?? null,
+      turnoAlterado: dia.turno_alterado ?? false,
       bloqueado: bloqueadoMap[dia.data] ?? dia.bloqueado ?? false,
       ocorrenciaId: dia.ocorrencia?.id,
       ocorrenciaIds: (dia.ocorrencias ?? []).map((o) => o.id),
@@ -405,6 +408,8 @@ export function useFichaDePonto(params: Params): UseFichaDePontoResult {
           funcionarioId: payload1.meta.funcionario_id,
           turnoId: payload1.meta.turno_id ?? null,
           tzOffset: payload1.meta.tz_offset ?? null,
+          permiteAlterarTurno: payload1.meta.permite_alterar_turno ?? false,
+          temTurnoAlterado: (payload1.meta.turnos_alterados?.length ?? 0) > 0,
         });
       } else {
         const [payload1, ficha1, payload2, ficha2] = await Promise.all([
@@ -425,6 +430,8 @@ export function useFichaDePonto(params: Params): UseFichaDePontoResult {
           funcionarioId: payload1.meta.funcionario_id,
           turnoId: payload1.meta.turno_id ?? null,
           tzOffset: payload1.meta.tz_offset ?? null,
+          permiteAlterarTurno: payload1.meta.permite_alterar_turno ?? false,
+          temTurnoAlterado: (payload1.meta.turnos_alterados?.length ?? 0) + (payload2.meta.turnos_alterados?.length ?? 0) > 0,
         });
       }
     } catch (e) {

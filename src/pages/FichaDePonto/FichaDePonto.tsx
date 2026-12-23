@@ -180,6 +180,7 @@ export function FichaDePonto() {
             funcionarioNome={dataComLotacao.employee.fullName}
             turnoId={dataComLotacao.turnoId}
             tzOffset={dataComLotacao.tzOffset}
+            mostrarAlterarTurno={dataComLotacao.permiteAlterarTurno || dataComLotacao.temTurnoAlterado}
             lotacaoId={lotacaoId}
             onReload={reload}
             reloading={loading}

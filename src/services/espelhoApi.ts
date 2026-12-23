@@ -85,6 +85,11 @@ export type DiaEspelho = {
   batidas_esperadas?: number | null
   /** Horários previstos do turno/escala para o dia (HH:MM), em hora local. */
   horarios_previstos: string[]
+  /** Turno usado no cálculo deste dia. */
+  turno_id?: number | null
+  turno_nome?: string | null
+  /** Dia dentro de um período de "Alterar turno" da Ficha de Ponto (não é o turno do cadastro). */
+  turno_alterado?: boolean
 }
 
 export type ResumoEspelho = {
@@ -136,6 +141,10 @@ export type EspelhoMeta = {
   usa_escala: number
   turno_id: number | null
   turno_nome: string | null
+  /** Lotação do funcionário libera a ação "Alterar turno" da Ficha de Ponto. */
+  permite_alterar_turno?: boolean
+  /** Períodos do mês com turno alterado na Ficha de Ponto ("Alterar turno"). */
+  turnos_alterados?: { data_inicio: string; data_fim: string; turno_id: number; turno_nome: string }[]
   turno_horario: string | null
   minutos_previsto_dia_referencia: number | null
   dias_feriado_calendario: number
